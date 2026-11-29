@@ -7,8 +7,12 @@ import { BoardView, pieceSvg } from './ui/board.js';
 import { icon, hydrateIcons } from './ui/icons.js';
 import { feedback, configureFeedback } from './ui/feedback.js';
 import * as store from './ui/store.js';
+import { Chess } from '../vendor/chess.js/chess.js';
+import { loadOpenings, openingsReady, identify, lookup, bookMoves, guideFor, splitName } from './learn/openings.js';
+import { explainMove } from './learn/explain.js';
+import * as lichess from './learn/lichess.js';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
@@ -42,6 +46,14 @@ function toast(msg, ms = 2200) {
   toastTimer = setTimeout(() => { el.classList.remove('show'); setTimeout(() => (el.hidden = true), 250); }, ms);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Notation algébrique dans la langue choisie (FR : R D T F C). */
+function sanL(san) {
+  const L = t('piece.letters');
+  if (L.length !== 5) return san;
+  const map = { K: L[0], Q: L[1], R: L[2], B: L[3], N: L[4] };
+  return san.replace(/^[KQRBN]/, (c) => map[c]).replace(/=([QRBN])/, (_, c) => '=' + map[c]);
+}
 
 // ---------------------------------------------------------------- Thème
 function applyTheme() {
@@ -122,6 +134,7 @@ function renderHome() {
   for (const b of $$('.level')) b.setAttribute('aria-checked', b.dataset.level === S.level);
   for (const b of $$('.color-opt')) b.setAttribute('aria-checked', b.dataset.color === S.colorChoice);
   $('#level-desc').textContent = t(`level.${S.level}.desc`);
+  $('#home-learn').checked = learnOn();
   const saved = S.game && !S.game.isOver ? S.game : Game.fromJSON(store.load('current'));
   const card = $('#continue-card');
   if (saved && !saved.isOver && saved.ply > 0) {
@@ -326,6 +339,7 @@ function renderGame() {
   $('#undo-btn').disabled = !g.canUndo();
   $('#prev-btn').disabled = (S.view ?? g.ply) <= 0;
   $('#next-btn').disabled = S.view === null;
+  renderLearn();
   const rb = $('#review-badge');
   rb.hidden = S.view === null;
   if (S.view !== null) $('#review-text').textContent = t('game.reviewing', { n: S.view, total: g.ply });
@@ -375,7 +389,7 @@ function renderMoves() {
     html += `<span class="mv-n">${i / 2 + 1}.</span>`;
     for (const j of [i, i + 1]) {
       if (j >= h.length) break;
-      html += `<button class="mv${j + 1 === cur ? ' cur' : ''}" data-ply="${j + 1}">${esc(h[j].san)}</button>`;
+      html += `<button class="mv${j + 1 === cur ? ' cur' : ''}" data-ply="${j + 1}">${esc(sanL(h[j].san))}</button>`;
     }
   }
   if (!h.length) html = `<span class="mv-empty">${t('game.noMoves')}</span>`;
@@ -393,6 +407,194 @@ $('#moves').addEventListener('click', (e) => {
   const b = e.target.closest('.mv');
   if (b) { feedback.tap(); navigate(Number(b.dataset.ply)); }
 });
+
+
+// ---------------------------------------------------------------- Mode Apprendre : ouvertures
+const LS = { stats: null, statsFen: null, pending: new Set(), picked: null, adviceFen: null };
+const learnOn = () => !!S.settings.learn;
+
+function setLearn(on) {
+  S.settings.learn = on;
+  store.saveSettings(S.settings);
+  if (on) ensureOpenings();
+  $('#home-learn').checked = on;
+  if (S.screen === 'game') { renderGame(); toast(t(on ? 'learn.on' : 'learn.off')); }
+}
+let openingsLoading = null;
+function ensureOpenings() {
+  if (!openingsLoading) openingsLoading = loadOpenings().then(() => { if (S.game) renderGame(); }, (e) => console.error(e));
+  return openingsLoading;
+}
+
+/** Position affichée : fens après chaque coup jusqu'au demi-coup visible. */
+function viewed() {
+  const g = S.game;
+  const h = g.history();
+  const ply = S.view ?? h.length;
+  return { h, ply, fen: ply ? h[ply - 1].after : g.fenAt(0), fens: h.slice(0, ply).map((m) => m.after) };
+}
+
+function reasonChips(rs, max = 3) {
+  return rs.slice(0, max).map((r) => `<span class="why why-${r.tone}">${esc(t(`why.${r.k}`, r.p))}</span>`).join('');
+}
+
+/** Coups conseillés : statistiques Lichess si disponibles, sinon base locale. */
+function suggestions(fen, lastMove) {
+  const st = LS.statsFen === fen ? LS.stats : null;
+  const c = new Chess(fen);
+  let list = [], source = 'book';
+  if (st && st.moves.length) {
+    source = 'lichess';
+    for (const m of st.moves.filter((x) => x.games > 0).slice(0, 3)) {
+      let mv;
+      try { mv = c.move(m.san); c.undo(); } catch { continue; }
+      list.push({ san: mv.san, from: mv.from, to: mv.to, lan: mv.lan, pct: m.games / st.total, games: m.games, w: m.white / m.games, d: m.draws / m.games, b: m.black / m.games, book: !!lookup(mv.after) });
+    }
+  }
+  if (!list.length) {
+    const bm = bookMoves(fen, 3);
+    const sum = bm.reduce((a, m) => a + m.weight, 0) || 1;
+    list = bm.map((m) => ({ ...m, pct: m.weight / sum, book: true }));
+  }
+  for (const m of list) {
+    m.reasons = explainMove(fen, m.san, { lastMove });
+    const after = lookup(new Chess(fen).move(m.san).after);
+    m.opening = after ? (guideFor(after.name, getLanguage())?.name || splitName(after.name).family) : '';
+  }
+  return { list, source, total: st?.total || 0 };
+}
+
+/** Ce qu'il reste à faire selon les principes (hors théorie). */
+function principlesTodo(fen, color) {
+  const c = new Chess(fen);
+  const home = color === 'w' ? { b1: 'n', g1: 'n', c1: 'b', f1: 'b' } : { b8: 'n', g8: 'n', c8: 'b', f8: 'b' };
+  const undeveloped = Object.entries(home).filter(([sq, ty]) => { const p = c.get(sq); return p && p.type === ty && p.color === color; }).map(([sq, ty]) => sanL(ty.toUpperCase()) + sq);
+  const kingSq = color === 'w' ? 'e1' : 'e8';
+  const k = c.get(kingSq);
+  const castled = !(k && k.type === 'k' && k.color === color);
+  const items = [];
+  if (undeveloped.length) items.push(t('learn.todoDevelop', { pieces: undeveloped }));
+  if (!castled) items.push(t('learn.todoCastle'));
+  items.push(t('learn.todoCenter'));
+  return items;
+}
+
+function renderLearn() {
+  const el = $('#learn');
+  const g = S.game;
+  $('#learn-btn').setAttribute('aria-pressed', learnOn());
+  if (!g || !learnOn() || !openingsReady()) {
+    el.hidden = true;
+    board?.clearArrows();
+    if (learnOn()) ensureOpenings();
+    return;
+  }
+  el.hidden = false;
+  const { h, ply, fen, fens } = viewed();
+  const lang = getLanguage();
+
+  // Ouverture
+  const op = identify(fens);
+  const gd = op && guideFor(op.name, lang);
+  if (op) {
+    const { family, variation } = splitName(op.name);
+    $('#op-eco').textContent = op.eco;
+    $('#op-name').textContent = gd?.name || family;
+    $('#op-var').textContent = gd && gd.key.includes(':') ? splitName(op.name.replace(gd.key, '')).variation : variation;
+    $('#op-idea').textContent = gd?.idea || '';
+    $('#opening').disabled = false;
+  } else {
+    $('#op-eco').textContent = '·';
+    $('#op-name').textContent = t(ply ? 'learn.unknownOpening' : 'learn.startPosition');
+    $('#op-var').textContent = '';
+    $('#op-idea').textContent = ply ? '' : t('learn.startIdea');
+    $('#opening').disabled = !ply;
+  }
+  $('#op-idea').hidden = !$('#op-idea').textContent;
+
+  // Retour sur le dernier coup du joueur (s'il est l'un des deux derniers coups visibles)
+  const lm = $('#last-move');
+  let mine = null;
+  for (let i = ply - 1; i >= Math.max(0, ply - 2); i--) if (h[i].color === g.playerColor) { mine = { m: h[i], i }; break; }
+  if (mine) {
+    const inBook = !!lookup(mine.m.after);
+    const wasBook = mine.i === 0 || !!lookup(mine.m.before);
+    const status = inBook ? 'book' : wasBook ? 'leftBook' : 'free';
+    const rs = explainMove(mine.m.before, mine.m.lan, { lastMove: h[mine.i - 1] });
+    const num = `${Math.floor(mine.i / 2) + 1}.${mine.m.color === 'b' ? '..' : ''}`;
+    lm.innerHTML = `<div class="lm-head"><span class="lm-label">${t('learn.yourMove')}</span> <b>${num} ${esc(sanL(mine.m.san))}</b> <span class="tag tag-${status}">${t(`learn.status.${status}`)}</span></div><div class="whys">${reasonChips(rs)}</div>`;
+    lm.hidden = false;
+  } else lm.hidden = true;
+
+  // Conseils pour le joueur quand c'est à lui de jouer
+  const adv = $('#advice');
+  const sideToMove = fen.split(' ')[1];
+  board.clearArrows();
+  if (g.isOver && S.view === null) { adv.innerHTML = ''; return; }
+  if (sideToMove !== g.playerColor) {
+    adv.innerHTML = S.thinking ? '' : `<p class="adv-wait">${t('learn.waitTurn')}</p>`;
+    return;
+  }
+  if (lichess.isConnected() && LS.statsFen !== fen && !LS.pending.has(fen)) {
+    LS.pending.add(fen);
+    lichess.explorer(fen).then((res) => {
+      LS.pending.delete(fen);
+      if (res) { LS.stats = res; LS.statsFen = fen; }
+      else { LS.stats = null; LS.statsFen = fen; }
+      if (S.game === g && viewed().fen === fen) renderLearn();
+    });
+  }
+  if (LS.adviceFen !== fen) { LS.picked = null; LS.adviceFen = fen; }
+  const { list, source, total } = suggestions(fen, h[ply - 1]);
+  if (!list.length) {
+    adv.innerHTML = `<h3>${t('learn.outOfBook')}</h3><ul class="todo">${principlesTodo(fen, g.playerColor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    return;
+  }
+  const head = source === 'lichess' ? t('learn.lichessMoves', { count: total }) : t('learn.bookMoves');
+  adv.innerHTML = `<h3>${head}</h3>` + list.map((m, i) => `
+    <button class="adv-row${LS.picked === i ? ' picked' : ''}" data-adv="${i}">
+      <span class="adv-san">${esc(sanL(m.san))}</span>
+      <span class="adv-body">
+        <span class="adv-meta">${m.opening ? `<span class="adv-op">${esc(m.opening)}</span>` : ''}${source === 'lichess'
+          ? `<span class="wdl" title="${t('learn.wdl')}"><i class="w" style="width:${(m.w * 100).toFixed(0)}%"></i><i class="d" style="width:${(m.d * 100).toFixed(0)}%"></i><i class="b" style="width:${(m.b * 100).toFixed(0)}%"></i></span><span class="adv-pct">${Math.round(m.pct * 100)} %</span>`
+          : `<span class="adv-pct">${t('learn.popular', { pct: Math.round(m.pct * 100) })}</span>`}</span>
+        <span class="whys">${reasonChips(m.reasons)}</span>
+      </span>
+    </button>`).join('');
+  list.forEach((m, i) => {
+    if (LS.picked === null || LS.picked === i) board.addArrow(m.from, m.to, LS.picked === i ? 'pick' : i === 0 ? 'best' : 'alt');
+  });
+}
+$('#advice').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-adv]');
+  if (!b) return;
+  const i = Number(b.dataset.adv);
+  LS.picked = LS.picked === i ? null : i;
+  feedback.tap();
+  renderLearn();
+});
+$('#home-learn').addEventListener('change', (e) => setLearn(e.target.checked));
+
+function openOpeningSheet() {
+  const { h, fens } = viewed();
+  const op = identify(fens);
+  if (!op) return;
+  const gd = guideFor(op.name, getLanguage());
+  const line = h.slice(0, op.ply).map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.` : '') + sanL(m.san)).join(' ');
+  const list = (arr) => `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  openSheet(`
+    ${sheetHead(`<span class="eco">${esc(op.eco)}</span> ${esc(gd?.name || splitName(op.name).family)}`)}
+    <p class="op-full">${esc(op.name)}</p>
+    <p class="op-line">${esc(line)}</p>
+    ${gd ? `
+      <div class="lesson">
+        <h3>${t('learn.idea')}</h3><p>${esc(gd.idea)}</p>
+        <h3>${t('learn.whitePlans')}</h3>${list(gd.white)}
+        <h3>${t('learn.blackPlans')}</h3>${list(gd.black)}
+        <div class="tip">${icon('bulb')}<p>${esc(gd.tip)}</p></div>
+      </div>` : `<p class="muted">${t('learn.noGuide')}</p>`}
+    <p class="muted small">${t('learn.namesNote')}</p>`, { onAction: (a) => a === 'close' && closeSheet(true), kind: 'lesson' });
+}
 
 // ---------------------------------------------------------------- Feuilles
 function openSheet(html, { onAction = null, onClose = null, kind = '', dismissable = true } = {}) {
@@ -507,6 +709,7 @@ async function copyPgn() {
 
 // ---------------------------------------------------------------- Réglages
 const SETTINGS_SCHEMA = [
+  ['learn', ['learn']],
   ['play', ['showLegal', 'showLastMove', 'autoQueen']],
   ['look', ['showCoords', 'reduceMotion']],
   ['feel', ['sound', 'haptics']],
@@ -535,6 +738,12 @@ function openSettings() {
               <input type="checkbox" class="switch" data-setting="${k}" ${st[k] ? 'checked' : ''}>
             </label>`).join('')}
         </div>`).join('')}
+      <div class="group"><h3>Lichess</h3>
+        <div class="lichess-row">
+          <span class="switch-text"><span>${lichess.isConnected() ? t('lichess.connectedAs', { name: lichess.accountName() || '?' }) : t('lichess.title')}</span><small>${t('lichess.desc')}</small></span>
+          <button class="btn btn-ghost" data-sheet="${lichess.isConnected() ? 'lichess-off' : 'lichess-on'}">${t(lichess.isConnected() ? 'lichess.disconnect' : 'lichess.connect')}</button>
+        </div>
+      </div>
       <p class="about">${t('settings.about', { version: APP_VERSION })}</p>
       <div class="sheet-actions"><button class="btn btn-ghost btn-wide danger" data-sheet="reset">${icon('trash')} <span>${t('settings.reset')}</span></button></div>
     </div>`, {
@@ -550,6 +759,8 @@ function openSettings() {
         applyBoardStyle();
         syncBoard();
       }
+      if (a === 'lichess-on') { persist(); lichess.connect(); }
+      if (a === 'lichess-off') { lichess.disconnect(); LS.statsFen = null; toast(t('lichess.disconnected')); closeSheet(); openSettings(); }
       if (a === 'reset') {
         if (b.dataset.confirm) { store.remove('stats'); toast(t('toast.statsReset')); closeSheet(true); }
         else { b.dataset.confirm = '1'; b.lastChild.textContent = t('common.tapAgain'); }
@@ -566,7 +777,9 @@ function openSettings() {
     applyTheme();
     applyBoardStyle();
     if (k === 'sound' && e.target.checked) feedback.move();
+    if (k === 'learn') setLearn(e.target.checked);
     syncBoard();
+    if (S.game) renderGame();
   });
 }
 
@@ -603,6 +816,8 @@ document.addEventListener('click', (e) => {
     'nav-prev': () => navigate('prev'),
     'nav-next': () => navigate('next'),
     'nav-last': () => navigate('last'),
+    learn: () => setLearn(!learnOn()),
+    'opening-sheet': openOpeningSheet,
   })[a]?.();
 });
 
@@ -620,6 +835,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'u') undo();
   else if (k === 'f') flip();
   else if (k === 'n') openGameMenu();
+  else if (k === 'l') setLearn(!learnOn());
 });
 
 // Pause automatique : rien à faire (pas de pendule), mais on sauvegarde en quittant.
@@ -659,6 +875,9 @@ async function init() {
   applyBoardStyle();
   S.game = Game.fromJSON(store.load('current'));
   show('home');
+  if (learnOn()) ensureOpenings();
+  // Retour de la connexion Lichess (OAuth) : ?code=…
+  lichess.completeLogin().then((ok) => { if (ok === true) toast(t('lichess.connectedToast')); else if (ok === false) toast(t('lichess.failed')); });
   // Le moteur se charge en arrière-plan dès l'accueil : la première partie démarre sans attente.
   setTimeout(warmEngine, 300);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

@@ -1,0 +1,1598 @@
+{
+ "King's Pawn Game": {
+  "fr": {
+   "name": "Partie du pion roi",
+   "idea": "Les deux camps avancent le pion roi de deux cases : c'est le début le plus classique. Chacun prend une part du centre et ouvre la diagonale de sa dame et de son fou.",
+   "white": [
+    "Développer vite les cavaliers et les fous vers le centre (Cf3, Fc4 ou Fb5).",
+    "Roquer tôt pour mettre le roi à l'abri."
+   ],
+   "black": [
+    "Défendre le pion e5 en développant (…Cc6) plutôt qu'avec des coups de pion.",
+    "Sortir le fou du roi et roquer."
+   ],
+   "tip": "Ne sors pas la dame trop tôt : elle se fait chasser par les pièces adverses, qui se développent en gagnant du temps."
+  },
+  "en": {
+   "name": "King's Pawn Game",
+   "idea": "Both sides push the king's pawn two squares: the most classical start. Each side takes a share of the center and opens lines for queen and bishop.",
+   "white": [
+    "Develop knights and bishops quickly toward the center (Nf3, Bc4 or Bb5).",
+    "Castle early to keep the king safe."
+   ],
+   "black": [
+    "Defend e5 by developing (…Nc6) rather than with pawn moves.",
+    "Bring out the king's bishop and castle."
+   ],
+   "tip": "Don't bring the queen out too early: enemy pieces chase it while developing with tempo."
+  }
+ },
+ "Italian Game": {
+  "fr": {
+   "name": "Partie italienne",
+   "idea": "Le fou va en c4 et vise f7, le point faible des Noirs défendu seulement par le roi. Ouverture idéale pour apprendre : développement rapide et jeu au centre.",
+   "white": [
+    "Préparer d2-d4 avec c2-c3 pour bâtir un grand centre.",
+    "Roquer, puis Te1 et parfois Cbd2-f1-g3 (manœuvre lente « Giuoco pianissimo »)."
+   ],
+   "black": [
+    "Répondre …Fc5 (Giuoco Piano) ou …Cf6 (défense des deux cavaliers).",
+    "Contester le centre avec …d6 ou …d5 au bon moment, roquer vite."
+   ],
+   "tip": "Après 3…Cf6 4.Cg5, la menace est Cxf7 : la réponse principale est 4…d5. La contre-attaque Traxler 4…Fc5 existe aussi, mais elle est très risquée."
+  },
+  "en": {
+   "name": "Italian Game",
+   "idea": "The bishop goes to c4 aiming at f7, Black's weak point defended only by the king. Ideal for learning: fast development and central play.",
+   "white": [
+    "Prepare d2-d4 with c2-c3 to build a big center.",
+    "Castle, then Re1 and sometimes the slow Nbd2-f1-g3 maneuver (Giuoco Pianissimo)."
+   ],
+   "black": [
+    "Answer …Bc5 (Giuoco Piano) or …Nf6 (Two Knights Defense).",
+    "Challenge the center with …d6 or …d5 at the right moment and castle quickly."
+   ],
+   "tip": "After 3…Nf6 4.Ng5 the threat is Nxf7: the main answer is 4…d5. The Traxler counterattack 4…Bc5 also exists but is very risky."
+  }
+ },
+ "Italian Game: Two Knights Defense": {
+  "fr": {
+   "name": "Défense des deux cavaliers",
+   "idea": "Les Noirs contre-attaquent e4 au lieu de défendre passivement. Jeu vif où chaque tempo compte.",
+   "white": [
+    "4.Cg5 attaque f7 directement (ligne aiguë).",
+    "4.d3 garde une position calme et solide."
+   ],
+   "black": [
+    "Après 4.Cg5, jouer 4…d5 puis 5…Ca5 : on sacrifie un pion contre un développement rapide.",
+    "Contre 4.d3, …Fc5 ou …Fe7 puis roque."
+   ],
+   "tip": "Attention au « Fried Liver » : après 4.Cg5 d5 5.exd5 Cxd5?! 6.Cxf7 ! le roi noir est exposé. Préférer 5…Ca5."
+  },
+  "en": {
+   "name": "Two Knights Defense",
+   "idea": "Black counterattacks e4 instead of defending passively. Sharp play where every tempo counts.",
+   "white": [
+    "4.Ng5 attacks f7 directly (sharp line).",
+    "4.d3 keeps a calm, solid position."
+   ],
+   "black": [
+    "After 4.Ng5, play 4…d5 then 5…Na5: a pawn for fast development.",
+    "Against 4.d3, …Bc5 or …Be7 and castle."
+   ],
+   "tip": "Beware the Fried Liver: after 4.Ng5 d5 5.exd5 Nxd5?! 6.Nxf7! Black's king is exposed. Prefer 5…Na5."
+  }
+ },
+ "Italian Game: Evans Gambit": {
+  "fr": {
+   "name": "Gambit Evans",
+   "idea": "Les Blancs donnent le pion b4 pour gagner du temps et construire le centre avec c3 et d4. Attaque rapide sur le roi noir.",
+   "white": [
+    "Après …Fxb4, jouer c3 en chassant le fou, puis d4.",
+    "Ouvrir les lignes vers f7 et le roi noir."
+   ],
+   "black": [
+    "Accepter le pion puis rendre du matériel au bon moment pour finir le développement.",
+    "Roquer rapidement."
+   ],
+   "tip": "Un gambit enseigne la valeur du temps : un pion vaut souvent moins que deux coups de développement."
+  },
+  "en": {
+   "name": "Evans Gambit",
+   "idea": "White gives the b4 pawn to gain time and build a center with c3 and d4. A quick attack on Black's king.",
+   "white": [
+    "After …Bxb4, play c3 hitting the bishop, then d4.",
+    "Open lines toward f7 and the black king."
+   ],
+   "black": [
+    "Take the pawn, then give material back at the right moment to finish development.",
+    "Castle quickly."
+   ],
+   "tip": "A gambit teaches the value of time: a pawn is often worth less than two developing moves."
+  }
+ },
+ "Ruy Lopez": {
+  "fr": {
+   "name": "Partie espagnole",
+   "idea": "Le fou en b5 attaque le cavalier qui défend e5. Pression durable et subtile : c'est l'ouverture la plus étudiée de l'histoire.",
+   "white": [
+    "Roquer, Te1, c3 puis d4 pour gagner le centre.",
+    "Manœuvre typique Cb1-d2-f1-g3 vers l'aile roi."
+   ],
+   "black": [
+    "Chasser le fou avec …a6 et …b5 (défense Morphy).",
+    "Défendre e5 solidement et jouer …d6, ou contre-attaquer avec …Cf6."
+   ],
+   "tip": "Le gain du pion e5 n'est pas immédiat : après 3…a6 4.Fxc6 dxc6 5.Cxe5?, la dame regagne le pion par …Dd4."
+  },
+  "en": {
+   "name": "Ruy Lopez (Spanish)",
+   "idea": "The bishop on b5 attacks the knight defending e5. Lasting, subtle pressure: the most studied opening in history.",
+   "white": [
+    "Castle, Re1, c3 then d4 to win the center.",
+    "Typical maneuver Nb1-d2-f1-g3 toward the kingside."
+   ],
+   "black": [
+    "Chase the bishop with …a6 and …b5 (Morphy Defense).",
+    "Hold e5 firmly with …d6, or counterattack with …Nf6."
+   ],
+   "tip": "e5 is not hanging yet: after 3…a6 4.Bxc6 dxc6 5.Nxe5?, the queen wins the pawn back with …Qd4."
+  }
+ },
+ "Ruy Lopez: Berlin Defense": {
+  "fr": {
+   "name": "Défense berlinoise",
+   "idea": "Les Noirs contre-attaquent e4 avec …Cf6. Réputée très solide, elle mène souvent à une finale où les Noirs ont deux fous.",
+   "white": [
+    "4.O-O puis Te1 ou d4 pour garder l'initiative.",
+    "Rechercher un avantage d'espace sur l'aile roi en finale."
+   ],
+   "black": [
+    "Échanger vers une position simplifiée et solide.",
+    "Utiliser la paire de fous en finale."
+   ],
+   "tip": "Défense préférée des champions du monde quand ils veulent annuler les espoirs d'attaque des Blancs."
+  },
+  "en": {
+   "name": "Berlin Defense",
+   "idea": "Black counterattacks e4 with …Nf6. Very solid, it often leads to an endgame where Black has the two bishops.",
+   "white": [
+    "4.O-O then Re1 or d4 to keep the initiative.",
+    "Look for kingside space in the endgame."
+   ],
+   "black": [
+    "Trade into a simplified, solid position.",
+    "Use the bishop pair in the endgame."
+   ],
+   "tip": "A world-champion favorite to neutralize White's attacking hopes."
+  }
+ },
+ "Scotch Game": {
+  "fr": {
+   "name": "Partie écossaise",
+   "idea": "Les Blancs ouvrent le centre tout de suite avec d4. Jeu ouvert et clair, plus facile à comprendre que l'espagnole.",
+   "white": [
+    "Reprendre en d4 avec le cavalier, puis développer et roquer.",
+    "Exploiter l'espace et les lignes ouvertes."
+   ],
+   "black": [
+    "Attaquer le cavalier centralisé avec …Fc5 ou …Cf6.",
+    "Frapper le centre blanc avec …d5 quand c'est possible."
+   ],
+   "tip": "Après 3…exd4 4.Cxd4, ne pas laisser le cavalier blanc dominer : …Fc5 ou …Cf6 le mettent sous pression."
+  },
+  "en": {
+   "name": "Scotch Game",
+   "idea": "White opens the center right away with d4. Open, clear play, easier to grasp than the Ruy Lopez.",
+   "white": [
+    "Recapture on d4 with the knight, then develop and castle.",
+    "Use the space and open lines."
+   ],
+   "black": [
+    "Hit the centralized knight with …Bc5 or …Nf6.",
+    "Strike White's center with …d5 when possible."
+   ],
+   "tip": "After 3…exd4 4.Nxd4, don't let the knight dominate: …Bc5 or …Nf6 put it under pressure."
+  }
+ },
+ "Four Knights Game": {
+  "fr": {
+   "name": "Partie des quatre cavaliers",
+   "idea": "Les deux camps sortent leurs cavaliers vers le centre avant tout. Développement symétrique et principes sains.",
+   "white": [
+    "Fb5 (variante espagnole) ou d4 (variante écossaise).",
+    "Roquer et préparer d4."
+   ],
+   "black": [
+    "Imiter le développement, roquer, puis contester le centre avec …d6 ou …d5.",
+    "Rester attentif aux clouages sur la diagonale du roi."
+   ],
+   "tip": "Une position symétrique se joue dans le détail : le camp qui roque et active ses tours le premier prend l'avantage."
+  },
+  "en": {
+   "name": "Four Knights Game",
+   "idea": "Both sides bring their knights to the center first. Symmetrical development and sound principles.",
+   "white": [
+    "Bb5 (Spanish line) or d4 (Scotch line).",
+    "Castle and prepare d4."
+   ],
+   "black": [
+    "Mirror the development, castle, then challenge the center with …d6 or …d5.",
+    "Watch for pins on the king's diagonal."
+   ],
+   "tip": "Symmetry is decided by details: whoever castles and activates the rooks first gets the edge."
+  }
+ },
+ "Petrov's Defense": {
+  "fr": {
+   "name": "Défense Petrov",
+   "idea": "Les Noirs répondent à l'attaque sur e5 par une contre-attaque sur e4. Défense très solide et symétrique.",
+   "white": [
+    "Après 3.Cxe5, ne pas prendre trop vite : 3…d6 d'abord !",
+    "Garder une petite avance de développement."
+   ],
+   "black": [
+    "3…d6 chasse le cavalier, puis …Cxe4.",
+    "Jouer simple et symétrique, roquer."
+   ],
+   "tip": "Le piège : 3.Cxe5 Cxe4?? 4.De2 ! et le cavalier noir est cloué ; si 4…Cf6?? 5.Cc6+ gagne la dame."
+  },
+  "en": {
+   "name": "Petrov's Defense",
+   "idea": "Black answers the attack on e5 with a counterattack on e4. A very solid, symmetrical defense.",
+   "white": [
+    "After 3.Nxe5, Black must not rush: 3…d6 first!",
+    "Keep a small development lead."
+   ],
+   "black": [
+    "3…d6 kicks the knight, then …Nxe4.",
+    "Play simple and symmetrical, castle."
+   ],
+   "tip": "The trap: 3.Nxe5 Nxe4?? 4.Qe2! pins the knight; 4…Nf6?? 5.Nc6+ wins the queen."
+  }
+ },
+ "Philidor Defense": {
+  "fr": {
+   "name": "Défense Philidor",
+   "idea": "Les Noirs défendent e5 avec le pion d6. Position solide mais un peu passive : le fou f8 reste enfermé.",
+   "white": [
+    "Jouer d4 et profiter de l'espace.",
+    "Développer harmonieusement, éviter les échanges inutiles."
+   ],
+   "black": [
+    "Garder le pion e5 (…Cbd7, …Fe7) et roquer.",
+    "Préparer …c6 et …b5 ou …exd4 pour libérer le jeu."
+   ],
+   "tip": "Attention au piège de Légal : un développement maladroit avec …Fg4 peut coûter cher si le cavalier f3 se sacrifie."
+  },
+  "en": {
+   "name": "Philidor Defense",
+   "idea": "Black defends e5 with the d6 pawn. Solid but somewhat passive: the f8 bishop is hemmed in.",
+   "white": [
+    "Play d4 and use the extra space.",
+    "Develop harmoniously, avoid needless trades."
+   ],
+   "black": [
+    "Keep the e5 pawn (…Nbd7, …Be7) and castle.",
+    "Prepare …c6 and …b5, or …exd4 to free the game."
+   ],
+   "tip": "Beware Légal's trap: careless development with …Bg4 can be punished by a knight sacrifice."
+  }
+ },
+ "Vienna Game": {
+  "fr": {
+   "name": "Partie viennoise",
+   "idea": "Les Blancs sortent le cavalier dame en c3 avant de décider du plan, souvent pour pousser f4 ensuite.",
+   "white": [
+    "Fc4 et f4 pour attaquer l'aile roi.",
+    "Ou g3 et Fg2 dans une version plus calme."
+   ],
+   "black": [
+    "Répondre …Cf6 et viser …d5 pour libérer le centre.",
+    "Développer et roquer."
+   ],
+   "tip": "Le coup …d5 est la clé pour les Noirs : il frappe le centre au moment où les Blancs ne sont pas encore développés."
+  },
+  "en": {
+   "name": "Vienna Game",
+   "idea": "White brings the queen's knight to c3 before choosing a plan, often to push f4 next.",
+   "white": [
+    "Bc4 and f4 to attack the kingside.",
+    "Or g3 and Bg2 for a calmer version."
+   ],
+   "black": [
+    "Answer …Nf6 and aim for …d5 to free the center.",
+    "Develop and castle."
+   ],
+   "tip": "…d5 is Black's key move: it hits the center before White has finished developing."
+  }
+ },
+ "Bishop's Opening": {
+  "fr": {
+   "name": "Partie du fou",
+   "idea": "Le fou va en c4 dès le deuxième coup et vise f7. Les Blancs gardent de la souplesse pour leurs autres pièces.",
+   "white": [
+    "Cf3, d3, roquer, puis selon les cas c3 et d4 ou f4.",
+    "Viser f7 et la diagonale a2-g8."
+   ],
+   "black": [
+    "…Cf6 contre-attaque e4.",
+    "…c6 et …d5 pour prendre le centre."
+   ],
+   "tip": "Comme dans l'italienne, garde un œil sur f7 : c'est la cible des premières attaques."
+  },
+  "en": {
+   "name": "Bishop's Opening",
+   "idea": "The bishop goes to c4 on move two, aiming at f7. White keeps flexibility for the other pieces.",
+   "white": [
+    "Nf3, d3, castle, then c3 and d4, or f4.",
+    "Aim at f7 and the a2-g8 diagonal."
+   ],
+   "black": [
+    "…Nf6 counterattacks e4.",
+    "…c6 and …d5 to take the center."
+   ],
+   "tip": "As in the Italian, keep an eye on f7: it is the first target."
+  }
+ },
+ "King's Gambit": {
+  "fr": {
+   "name": "Gambit du roi",
+   "idea": "Les Blancs offrent le pion f4 pour détourner le pion e5 et ouvrir la colonne f vers le roi noir. Ouverture romantique et risquée.",
+   "white": [
+    "Après …exf4, jouer Cf3 et d4 pour prendre le centre, puis Fc4 et roquer.",
+    "Récupérer le pion f4 plus tard ou attaquer sur la colonne f."
+   ],
+   "black": [
+    "Accepter et garder le pion avec …g5, ou le rendre avec …d5 pour se développer.",
+    "Refuser avec …Fc5 (gambit refusé), qui empêche le petit roque."
+   ],
+   "tip": "Le roi blanc est lui aussi exposé sur la diagonale e1-h4 : attention à …Dh4+ !"
+  },
+  "en": {
+   "name": "King's Gambit",
+   "idea": "White offers the f-pawn to deflect e5 and open the f-file toward Black's king. A romantic, risky opening.",
+   "white": [
+    "After …exf4, play Nf3 and d4 to take the center, then Bc4 and castle.",
+    "Win back f4 later or attack down the f-file."
+   ],
+   "black": [
+    "Accept and keep the pawn with …g5, or give it back with …d5 to develop.",
+    "Decline with …Bc5, which stops White from castling."
+   ],
+   "tip": "White's king is exposed on the e1-h4 diagonal too: watch out for …Qh4+!"
+  }
+ },
+ "Center Game": {
+  "fr": {
+   "name": "Partie du centre",
+   "idea": "Les Blancs ouvrent le centre avec d4 et reprennent avec la dame. Simple, mais la dame sortie tôt devient une cible.",
+   "white": [
+    "Après Dxd4, replacer la dame (De3) et faire le grand roque pour attaquer.",
+    "Développer rapidement."
+   ],
+   "black": [
+    "…Cc6 chasse la dame en se développant : on gagne du temps.",
+    "Puis …Cf6, …Fe7 ou …Fb4 et roquer."
+   ],
+   "tip": "Exemple parfait du principe : sortir la dame tôt permet à l'adversaire de se développer en l'attaquant."
+  },
+  "en": {
+   "name": "Center Game",
+   "idea": "White opens the center with d4 and recaptures with the queen. Simple, but the early queen becomes a target.",
+   "white": [
+    "After Qxd4, relocate the queen (Qe3) and castle long to attack.",
+    "Develop quickly."
+   ],
+   "black": [
+    "…Nc6 chases the queen while developing: Black gains time.",
+    "Then …Nf6, …Be7 or …Bb4 and castle."
+   ],
+   "tip": "A textbook example: an early queen lets the opponent develop with tempo."
+  }
+ },
+ "Ponziani Opening": {
+  "fr": {
+   "name": "Ouverture Ponziani",
+   "idea": "Les Blancs préparent d4 avec c3 pour construire un centre de pions, au prix d'un développement plus lent.",
+   "white": [
+    "d4 au coup suivant, puis développer.",
+    "Parfois Da4 pour clouer le cavalier c6."
+   ],
+   "black": [
+    "Frapper vite au centre avec …d5 ou …Cf6.",
+    "Profiter du retard de développement blanc."
+   ],
+   "tip": "c3 prend la case naturelle du cavalier b1 : les Noirs doivent agir vite avant que les Blancs se réorganisent."
+  },
+  "en": {
+   "name": "Ponziani Opening",
+   "idea": "White prepares d4 with c3 to build a pawn center, at the cost of slower development.",
+   "white": [
+    "d4 next move, then develop.",
+    "Sometimes Qa4 to pin the c6 knight."
+   ],
+   "black": [
+    "Strike the center fast with …d5 or …Nf6.",
+    "Exploit White's development lag."
+   ],
+   "tip": "c3 takes the b1 knight's natural square: Black should act before White regroups."
+  }
+ },
+ "Latvian Gambit": {
+  "fr": {
+   "name": "Gambit letton",
+   "idea": "Les Noirs jouent …f5 dès le deuxième coup, comme un gambit du roi inversé avec un temps de moins. Très risqué.",
+   "white": [
+    "Cxe5 puis d4 : profiter de l'affaiblissement du roi noir.",
+    "Ouvrir la diagonale h5-e8."
+   ],
+   "black": [
+    "Chercher les complications au plus vite.",
+    "Développer en attaquant."
+   ],
+   "tip": "Les faiblesses autour du roi noir (e8-h5) rendent cette ouverture dangereuse pour celui qui la joue."
+  },
+  "en": {
+   "name": "Latvian Gambit",
+   "idea": "Black plays …f5 on move two, a reversed King's Gambit a tempo down. Very risky.",
+   "white": [
+    "Nxe5 then d4: exploit the weakened black king.",
+    "Open the h5-e8 diagonal."
+   ],
+   "black": [
+    "Seek complications at once.",
+    "Develop with threats."
+   ],
+   "tip": "The weaknesses around Black's king (e8-h5) make this dangerous for whoever plays it."
+  }
+ },
+ "Sicilian Defense": {
+  "fr": {
+   "name": "Défense sicilienne",
+   "idea": "Les Noirs répondent à e4 par …c5 : ils contrôlent d4 sans symétrie. Combat déséquilibré, la défense la plus populaire pour jouer la victoire.",
+   "white": [
+    "Ouvrir le jeu avec Cf3 et d4 (sicilienne ouverte), développer vite.",
+    "Attaquer à l'aile roi, souvent avec f4 ou g4."
+   ],
+   "black": [
+    "Échanger le pion c contre le pion d : les Noirs gagnent un pion central.",
+    "Contre-attaquer à l'aile dame sur la colonne c ouverte."
+   ],
+   "tip": "Les roques se font souvent de côtés opposés : la course à l'attaque est la règle, chaque tempo compte."
+  },
+  "en": {
+   "name": "Sicilian Defense",
+   "idea": "Black answers e4 with …c5, controlling d4 without symmetry. An unbalanced fight and the most popular defense when playing for a win.",
+   "white": [
+    "Open the game with Nf3 and d4 (Open Sicilian), develop quickly.",
+    "Attack on the kingside, often with f4 or g4."
+   ],
+   "black": [
+    "Trade the c-pawn for White's d-pawn: Black gains a central pawn.",
+    "Counterattack on the queenside along the open c-file."
+   ],
+   "tip": "Players often castle on opposite sides: a race of attacks where every tempo counts."
+  }
+ },
+ "Sicilian Defense: Najdorf Variation": {
+  "fr": {
+   "name": "Sicilienne Najdorf",
+   "idea": "Le petit coup …a6 contrôle b5 et prépare …e5 ou …b5. Variante préférée de Fischer et Kasparov.",
+   "white": [
+    "Fg5, Fe3 ou Fc4 suivis d'une attaque à l'aile roi.",
+    "Exploiter le trou en d5 si les Noirs jouent …e5."
+   ],
+   "black": [
+    "…e5 ou …e6 au centre, puis …b5 pour attaquer à l'aile dame.",
+    "Garder la souplesse."
+   ],
+   "tip": "Le trou en d5 après …e5 est la faiblesse à surveiller : les Noirs doivent pouvoir le contrôler."
+  },
+  "en": {
+   "name": "Najdorf Sicilian",
+   "idea": "The quiet …a6 controls b5 and prepares …e5 or …b5. Fischer's and Kasparov's favorite.",
+   "white": [
+    "Bg5, Be3 or Bc4 followed by a kingside attack.",
+    "Exploit the d5 hole if Black plays …e5."
+   ],
+   "black": [
+    "…e5 or …e6 in the center, then …b5 on the queenside.",
+    "Stay flexible."
+   ],
+   "tip": "The d5 hole after …e5 is the weakness to watch: Black must keep it under control."
+  }
+ },
+ "Sicilian Defense: Dragon Variation": {
+  "fr": {
+   "name": "Sicilienne Dragon",
+   "idea": "Le fou noir en fianchetto (g7) forme une « queue de dragon » qui vise le grand centre et l'aile dame.",
+   "white": [
+    "Attaque yougoslave : Fe3, Dd2, f3, grand roque puis h4-h5 contre le roi noir.",
+    "Échanger le fou g7 avec Fh6."
+   ],
+   "black": [
+    "Ouvrir la colonne c et attaquer le roi blanc, souvent avec un sacrifice …Txc3.",
+    "Garder le fou g7, pièce maîtresse."
+   ],
+   "tip": "Course d'attaques pure : le premier qui ouvre les lignes vers le roi adverse gagne souvent."
+  },
+  "en": {
+   "name": "Dragon Sicilian",
+   "idea": "Black's fianchettoed bishop on g7 forms a dragon's tail aiming at the center and queenside.",
+   "white": [
+    "Yugoslav Attack: Be3, Qd2, f3, castle long, then h4-h5 against the king.",
+    "Trade the g7 bishop with Bh6."
+   ],
+   "black": [
+    "Open the c-file and attack White's king, often with an exchange sac …Rxc3.",
+    "Keep the g7 bishop, the key piece."
+   ],
+   "tip": "A pure attacking race: whoever opens lines to the enemy king first usually wins."
+  }
+ },
+ "Sicilian Defense: Alapin Variation": {
+  "fr": {
+   "name": "Sicilienne Alapin",
+   "idea": "Avec c3, les Blancs préparent d4 pour reprendre avec un pion et garder un centre de pions.",
+   "white": [
+    "d4 au coup suivant, puis développer normalement.",
+    "Jouer contre le pion isolé si les Noirs en ont un."
+   ],
+   "black": [
+    "…d5 ou …Cf6 frappent e4 tout de suite.",
+    "Développer rapidement."
+   ],
+   "tip": "Un bon choix pratique pour les Blancs qui veulent éviter la théorie des siciliennes ouvertes."
+  },
+  "en": {
+   "name": "Alapin Sicilian",
+   "idea": "With c3, White prepares d4 so a pawn can recapture, keeping a pawn center.",
+   "white": [
+    "d4 next, then normal development.",
+    "Play against an isolated pawn if Black gets one."
+   ],
+   "black": [
+    "…d5 or …Nf6 hit e4 at once.",
+    "Develop quickly."
+   ],
+   "tip": "A practical choice for White to avoid heavy Open Sicilian theory."
+  }
+ },
+ "French Defense": {
+  "fr": {
+   "name": "Défense française",
+   "idea": "Les Noirs jouent …e6 puis …d5 : solide chaîne de pions et contre-attaque sur le centre blanc.",
+   "white": [
+    "Avancer e5 pour gagner de l'espace et attaquer à l'aile roi.",
+    "Ou garder la tension avec Cc3 ou Cd2."
+   ],
+   "black": [
+    "Attaquer la base de la chaîne blanche avec …c5 et …f6.",
+    "Libérer le fou c8, la « mauvaise pièce » de la française."
+   ],
+   "tip": "Le fou c8 est enfermé derrière les pions e6 et d5 : trouver un plan pour l'activer (…b6 et …Fa6, ou …Fd7-e8-h5)."
+  },
+  "en": {
+   "name": "French Defense",
+   "idea": "Black plays …e6 then …d5: a solid pawn chain and counterattack on White's center.",
+   "white": [
+    "Push e5 to gain space and attack on the kingside.",
+    "Or keep the tension with Nc3 or Nd2."
+   ],
+   "black": [
+    "Hit the base of White's chain with …c5 and …f6.",
+    "Free the c8 bishop, the French 'problem piece'."
+   ],
+   "tip": "The c8 bishop is locked behind e6 and d5: find a plan to activate it (…b6 and …Ba6, or …Bd7-e8-h5)."
+  }
+ },
+ "Caro-Kann Defense": {
+  "fr": {
+   "name": "Défense Caro-Kann",
+   "idea": "…c6 prépare …d5 sans enfermer le fou c8. Défense très solide, structure saine et finales favorables.",
+   "white": [
+    "Avance (e5) pour gagner de l'espace, ou échange et jeu sur la colonne e.",
+    "Développer et attaquer avant que les Noirs ne soient regroupés."
+   ],
+   "black": [
+    "Sortir le fou c8 (…Ff5 ou …Fg4) avant de jouer …e6.",
+    "Jouer …c5 ou …e5 pour frapper le centre."
+   ],
+   "tip": "Principe clé : développer le fou de case blanche AVANT de jouer …e6, sinon il reste enfermé comme dans la française."
+  },
+  "en": {
+   "name": "Caro-Kann Defense",
+   "idea": "…c6 prepares …d5 without blocking the c8 bishop. Very solid, healthy structure, good endgames.",
+   "white": [
+    "Advance (e5) for space, or exchange and play on the e-file.",
+    "Develop and attack before Black regroups."
+   ],
+   "black": [
+    "Bring out the c8 bishop (…Bf5 or …Bg4) before playing …e6.",
+    "Play …c5 or …e5 to strike the center."
+   ],
+   "tip": "Key principle: develop the light-squared bishop BEFORE …e6, or it gets locked in as in the French."
+  }
+ },
+ "Caro-Kann Defense: Advance Variation": {
+  "fr": {
+   "name": "Caro-Kann, variante d'avance",
+   "idea": "Les Blancs ferment le centre avec e5 et prennent de l'espace. Les Noirs sortent le fou en f5 puis attaquent la chaîne avec …c5.",
+   "white": [
+    "Attaquer le fou f5 avec g4 ou Cf3, Fe2 et c3 (variante Short).",
+    "Garder e5 solidement."
+   ],
+   "black": [
+    "…Ff5, …e6, …c5 et …Cc6 : pression sur d4.",
+    "Ne pas laisser le fou f5 se faire enfermer."
+   ],
+   "tip": "Le pion d4 est la base de la chaîne blanche : c'est elle que les Noirs doivent attaquer."
+  },
+  "en": {
+   "name": "Caro-Kann Advance",
+   "idea": "White closes the center with e5 and takes space. Black develops the bishop to f5, then hits the chain with …c5.",
+   "white": [
+    "Harass the f5 bishop with g4, or Nf3, Be2 and c3 (Short system).",
+    "Hold e5 firmly."
+   ],
+   "black": [
+    "…Bf5, …e6, …c5 and …Nc6: pressure on d4.",
+    "Don't let the f5 bishop get trapped."
+   ],
+   "tip": "d4 is the base of White's chain: that is what Black must attack."
+  }
+ },
+ "Scandinavian Defense": {
+  "fr": {
+   "name": "Défense scandinave",
+   "idea": "Les Noirs attaquent e4 tout de suite avec …d5. Après l'échange, la dame reprend en d5 et doit trouver une bonne case.",
+   "white": [
+    "Cc3 chasse la dame en se développant : on gagne un tempo.",
+    "Prendre le centre avec d4 et développer vite."
+   ],
+   "black": [
+    "Replacer la dame en a5 ou d6, puis …Cf6, …Ff5 ou …Fg4, …c6.",
+    "Structure solide, roquer rapidement."
+   ],
+   "tip": "La scandinave montre le prix d'une dame sortie tôt : il faut une case sûre où elle ne sera plus chassée."
+  },
+  "en": {
+   "name": "Scandinavian Defense",
+   "idea": "Black hits e4 at once with …d5. After the trade, the queen recaptures on d5 and must find a good square.",
+   "white": [
+    "Nc3 chases the queen while developing: a free tempo.",
+    "Take the center with d4 and develop fast."
+   ],
+   "black": [
+    "Relocate the queen to a5 or d6, then …Nf6, …Bf5 or …Bg4, …c6.",
+    "Solid structure, castle quickly."
+   ],
+   "tip": "The Scandinavian shows the price of an early queen: it needs a safe square where it can't be chased."
+  }
+ },
+ "Alekhine Defense": {
+  "fr": {
+   "name": "Défense Alekhine",
+   "idea": "…Cf6 invite les pions blancs à avancer pour les attaquer ensuite : provocation hypermoderne.",
+   "white": [
+    "Gagner de l'espace avec e5, c4, d4 (attaque des quatre pions) ou jouer simple avec Cf3.",
+    "Ne pas surétendre son centre."
+   ],
+   "black": [
+    "Laisser avancer les pions puis les saper avec …d6, …c5 ou …f6.",
+    "Bien placer les cavaliers chassés."
+   ],
+   "tip": "L'idée hypermoderne : un centre de pions trop avancé devient une cible."
+  },
+  "en": {
+   "name": "Alekhine Defense",
+   "idea": "…Nf6 invites White's pawns forward to attack them later: a hypermodern provocation.",
+   "white": [
+    "Gain space with e5, c4, d4 (Four Pawns Attack) or keep it simple with Nf3.",
+    "Don't overextend the center."
+   ],
+   "black": [
+    "Let the pawns advance, then undermine them with …d6, …c5 or …f6.",
+    "Find good squares for the chased knight."
+   ],
+   "tip": "The hypermodern idea: an overextended pawn center becomes a target."
+  }
+ },
+ "Pirc Defense": {
+  "fr": {
+   "name": "Défense Pirc",
+   "idea": "Les Noirs laissent le centre aux Blancs, jouent …d6, …Cf6, …g6 et …Fg7, puis contre-attaquent.",
+   "white": [
+    "Prendre le centre avec e4-d4 et attaquer (attaque autrichienne avec f4, ou Fe3-Dd2-Fh6).",
+    "Échanger le fou g7."
+   ],
+   "black": [
+    "Frapper le centre avec …e5 ou …c5 au bon moment.",
+    "Roquer et garder le fou g7."
+   ],
+   "tip": "Sans contre-coup central (…e5, …c5), les Noirs risquent d'être étouffés."
+  },
+  "en": {
+   "name": "Pirc Defense",
+   "idea": "Black gives White the center with …d6, …Nf6, …g6, …Bg7, then counterattacks.",
+   "white": [
+    "Take the center with e4-d4 and attack (Austrian Attack with f4, or Be3-Qd2-Bh6).",
+    "Trade the g7 bishop."
+   ],
+   "black": [
+    "Strike the center with …e5 or …c5 at the right moment.",
+    "Castle and keep the g7 bishop."
+   ],
+   "tip": "Without a central break (…e5, …c5), Black can get squeezed."
+  }
+ },
+ "Modern Defense": {
+  "fr": {
+   "name": "Défense moderne",
+   "idea": "…g6 et …Fg7 dès le début : les Noirs retardent …Cf6 pour garder de la souplesse et attaquer le centre plus tard.",
+   "white": [
+    "Occuper le centre avec e4, d4, souvent c4 ou f4.",
+    "Développer naturellement et roquer."
+   ],
+   "black": [
+    "Contester le centre avec …d6 puis …e5 ou …c5.",
+    "Utiliser la grande diagonale du fou g7."
+   ],
+   "tip": "Ouverture souple mais exigeante : laisser trop d'espace sans réagir peut coûter cher."
+  },
+  "en": {
+   "name": "Modern Defense",
+   "idea": "…g6 and …Bg7 straight away: Black delays …Nf6 to stay flexible and hit the center later.",
+   "white": [
+    "Occupy the center with e4, d4, often c4 or f4.",
+    "Develop naturally and castle."
+   ],
+   "black": [
+    "Challenge the center with …d6 then …e5 or …c5.",
+    "Use the long diagonal of the g7 bishop."
+   ],
+   "tip": "Flexible but demanding: giving too much space without reacting can be costly."
+  }
+ },
+ "Nimzowitsch Defense": {
+  "fr": {
+   "name": "Défense Nimzowitsch",
+   "idea": "…Cc6 contre e4 : développement immédiat et pression sur d4, mais le pion c reste bloqué.",
+   "white": [
+    "Prendre le centre avec d4, puis développer.",
+    "Chasser le cavalier avec d5 si c'est utile."
+   ],
+   "black": [
+    "…e5 ou …d5 pour frapper le centre.",
+    "Développer vite les pièces mineures."
+   ],
+   "tip": "Une ouverture rare : bien utile pour surprendre, mais il faut connaître les idées de contre-jeu."
+  },
+  "en": {
+   "name": "Nimzowitsch Defense",
+   "idea": "…Nc6 against e4: immediate development and pressure on d4, but the c-pawn is blocked.",
+   "white": [
+    "Take the center with d4, then develop.",
+    "Kick the knight with d5 if useful."
+   ],
+   "black": [
+    "…e5 or …d5 to strike the center.",
+    "Develop minor pieces quickly."
+   ],
+   "tip": "A rare opening: good for surprise, but you need to know the counterplay ideas."
+  }
+ },
+ "Queen's Pawn Game": {
+  "fr": {
+   "name": "Partie du pion dame",
+   "idea": "Le pion d4 contrôle e5 et c5 et il est déjà protégé par la dame. Jeu plus positionnel que 1.e4.",
+   "white": [
+    "Développer Cf3, puis c4 (gambit dame) ou Ff4 (système de Londres).",
+    "Contrôler la case e5."
+   ],
+   "black": [
+    "Répondre …d5 ou …Cf6 pour contester le centre.",
+    "Développer et roquer."
+   ],
+   "tip": "Avec 1.d4, le jeu est souvent plus lent qu'avec 1.e4 : la structure de pions guide les plans."
+  },
+  "en": {
+   "name": "Queen's Pawn Game",
+   "idea": "The d4 pawn controls e5 and c5 and is already protected by the queen. More positional than 1.e4.",
+   "white": [
+    "Develop Nf3, then c4 (Queen's Gambit) or Bf4 (London System).",
+    "Control the e5 square."
+   ],
+   "black": [
+    "Answer …d5 or …Nf6 to contest the center.",
+    "Develop and castle."
+   ],
+   "tip": "After 1.d4 play is often slower than after 1.e4: the pawn structure guides the plans."
+  }
+ },
+ "London System": {
+  "fr": {
+   "name": "Système de Londres",
+   "idea": "Les Blancs jouent toujours le même schéma : d4, Ff4, e3, Cf3, c3, Fd3, Cbd2. Facile à apprendre et solide.",
+   "white": [
+    "Sortir le fou f4 AVANT e3 pour qu'il ne soit pas enfermé.",
+    "Plus tard, Ce5 et parfois une attaque avec g4 ou Dc2-h4."
+   ],
+   "black": [
+    "Frapper avec …c5 et …Db6 qui vise b2.",
+    "…Cf6, …e6 ou …g6, et jouer au centre."
+   ],
+   "tip": "Erreur fréquente : oublier la défense de b2 après …c5 et …Db6. Prévoir Db3 ou Dc1."
+  },
+  "en": {
+   "name": "London System",
+   "idea": "White plays the same setup every time: d4, Bf4, e3, Nf3, c3, Bd3, Nbd2. Easy to learn and solid.",
+   "white": [
+    "Develop the bishop to f4 BEFORE e3 so it isn't locked in.",
+    "Later Ne5, sometimes an attack with g4 or Qc2-h4."
+   ],
+   "black": [
+    "Hit with …c5 and …Qb6 aiming at b2.",
+    "…Nf6, …e6 or …g6, and play in the center."
+   ],
+   "tip": "Common mistake: forgetting b2 after …c5 and …Qb6. Plan Qb3 or Qc1."
+  }
+ },
+ "Queen's Gambit": {
+  "fr": {
+   "name": "Gambit dame",
+   "idea": "Avec c4, les Blancs offrent un pion pour détourner le pion d5 et prendre le centre. Ce n'est pas un vrai gambit : le pion se reprend facilement.",
+   "white": [
+    "Cc3, Cf3, Fg5 : pression sur d5.",
+    "Gagner le centre avec e4 si les Noirs abandonnent d5."
+   ],
+   "black": [
+    "Soutenir d5 avec …e6 (gambit refusé) ou …c6 (slave).",
+    "Ou prendre en c4 et rendre le pion pour se développer."
+   ],
+   "tip": "Garder le pion c4 à tout prix est une erreur pour les Noirs : …b5 affaiblit tout l'aile dame."
+  },
+  "en": {
+   "name": "Queen's Gambit",
+   "idea": "With c4 White offers a pawn to deflect d5 and take the center. Not a true gambit: the pawn is easily regained.",
+   "white": [
+    "Nc3, Nf3, Bg5: pressure on d5.",
+    "Win the center with e4 if Black gives up d5."
+   ],
+   "black": [
+    "Support d5 with …e6 (Declined) or …c6 (Slav).",
+    "Or take on c4 and give the pawn back to develop."
+   ],
+   "tip": "Holding the c4 pawn at all costs is a mistake for Black: …b5 weakens the whole queenside."
+  }
+ },
+ "Queen's Gambit Declined": {
+  "fr": {
+   "name": "Gambit dame refusé",
+   "idea": "Les Noirs gardent d5 avec …e6 : solide et classique, mais le fou c8 est un peu enfermé.",
+   "white": [
+    "Fg5 cloue le cavalier f6, puis e3, Fd3, roquer.",
+    "Attaque de minorité : b4-b5 contre la chaîne noire."
+   ],
+   "black": [
+    "…Fe7, …O-O, puis libérer le jeu avec …c5 ou …e5.",
+    "Activer le fou c8 (…b6 et …Fb7, ou …dxc4 puis …e5)."
+   ],
+   "tip": "Piège de l'éléphant : après 4.Fg5 Cbd7 5.cxd5 exd5, le cavalier f6 semble cloué, mais 6.Cxd5?? Cxd5 ! 7.Fxd8 Fb4+ et les Noirs gagnent une pièce."
+  },
+  "en": {
+   "name": "Queen's Gambit Declined",
+   "idea": "Black holds d5 with …e6: solid and classical, but the c8 bishop is a bit locked in.",
+   "white": [
+    "Bg5 pins the f6 knight, then e3, Bd3, castle.",
+    "Minority attack: b4-b5 against Black's chain."
+   ],
+   "black": [
+    "…Be7, …O-O, then free the game with …c5 or …e5.",
+    "Activate the c8 bishop (…b6 and …Bb7, or …dxc4 then …e5)."
+   ],
+   "tip": "Elephant Trap: after 4.Bg5 Nbd7 5.cxd5 exd5 the f6 knight looks pinned, but 6.Nxd5?? Nxd5! 7.Bxd8 Bb4+ and Black wins a piece."
+  }
+ },
+ "Queen's Gambit Accepted": {
+  "fr": {
+   "name": "Gambit dame accepté",
+   "idea": "Les Noirs prennent en c4 pour se libérer, puis rendent le pion en échange d'un développement facile.",
+   "white": [
+    "e3 ou e4 puis Fxc4 : reprendre le pion avec un beau centre.",
+    "Jouer pour l'initiative au centre."
+   ],
+   "black": [
+    "…Cf6, …e6, …c5 : frapper d4.",
+    "Ne pas défendre le pion c4 avec …b5."
+   ],
+   "tip": "Rendre le pion, c'est gagner du temps : les Blancs dépensent un coup de fou pour le reprendre."
+  },
+  "en": {
+   "name": "Queen's Gambit Accepted",
+   "idea": "Black takes on c4 to free the game, then returns the pawn for easy development.",
+   "white": [
+    "e3 or e4 then Bxc4: regain the pawn with a nice center.",
+    "Play for the initiative in the center."
+   ],
+   "black": [
+    "…Nf6, …e6, …c5: strike at d4.",
+    "Don't defend c4 with …b5."
+   ],
+   "tip": "Giving the pawn back gains time: White spends a bishop move to regain it."
+  }
+ },
+ "Slav Defense": {
+  "fr": {
+   "name": "Défense slave",
+   "idea": "…c6 soutient d5 tout en gardant libre la diagonale du fou c8. Très solide.",
+   "white": [
+    "Cc3, Cf3, e3, puis viser e4.",
+    "Récupérer le pion c4 si les Noirs le prennent."
+   ],
+   "black": [
+    "Sortir le fou c8 en f5 ou g4 avant …e6.",
+    "…dxc4 puis …Ff5 dans la ligne principale."
+   ],
+   "tip": "La slave règle le problème du fou c8 du gambit dame refusé."
+  },
+  "en": {
+   "name": "Slav Defense",
+   "idea": "…c6 supports d5 while keeping the c8 bishop's diagonal open. Very solid.",
+   "white": [
+    "Nc3, Nf3, e3, then aim for e4.",
+    "Regain c4 if Black takes it."
+   ],
+   "black": [
+    "Develop the c8 bishop to f5 or g4 before …e6.",
+    "…dxc4 then …Bf5 in the main line."
+   ],
+   "tip": "The Slav solves the QGD's c8-bishop problem."
+  }
+ },
+ "Semi-Slav Defense": {
+  "fr": {
+   "name": "Défense semi-slave",
+   "idea": "Combinaison de …c6 et …e6 : structure robuste qui prépare …dxc4 et …b5 dans des lignes très aiguës.",
+   "white": [
+    "e3 et Fd3 (méranaise) ou Fg5 (Botvinnik, Moscou).",
+    "Viser e4."
+   ],
+   "black": [
+    "…dxc4 puis …b5 pour gagner de l'espace à l'aile dame.",
+    "Libérer le jeu avec …c5 ou …e5."
+   ],
+   "tip": "Ouverture riche et tranchante : bien connaître les idées avant de s'y lancer."
+  },
+  "en": {
+   "name": "Semi-Slav Defense",
+   "idea": "Combines …c6 and …e6: a sturdy structure preparing …dxc4 and …b5 in very sharp lines.",
+   "white": [
+    "e3 and Bd3 (Meran) or Bg5 (Botvinnik, Moscow).",
+    "Aim for e4."
+   ],
+   "black": [
+    "…dxc4 then …b5 to gain queenside space.",
+    "Free the game with …c5 or …e5."
+   ],
+   "tip": "A rich, sharp opening: learn the ideas before diving in."
+  }
+ },
+ "Catalan Opening": {
+  "fr": {
+   "name": "Ouverture catalane",
+   "idea": "Gambit dame avec fianchetto du fou roi en g2, qui vise la grande diagonale et l'aile dame noire.",
+   "white": [
+    "g3, Fg2, roquer : pression sur b7 et d5.",
+    "Reprendre le pion c4 avec Da4 ou Dc2 si les Noirs le prennent."
+   ],
+   "black": [
+    "…dxc4 puis garder ou rendre le pion selon le moment.",
+    "Neutraliser le fou g2 avec …c6 et …Fb7."
+   ],
+   "tip": "Le fou g2 est l'âme de la catalane : les Noirs doivent fermer sa diagonale ou l'échanger."
+  },
+  "en": {
+   "name": "Catalan Opening",
+   "idea": "A Queen's Gambit with the king's bishop fianchettoed on g2, aiming down the long diagonal at Black's queenside.",
+   "white": [
+    "g3, Bg2, castle: pressure on b7 and d5.",
+    "Regain c4 with Qa4 or Qc2 if Black takes it."
+   ],
+   "black": [
+    "…dxc4, then keep or return the pawn depending on the moment.",
+    "Neutralize the g2 bishop with …c6 and …Bb7."
+   ],
+   "tip": "The g2 bishop is the soul of the Catalan: Black must blunt or trade it."
+  }
+ },
+ "Tarrasch Defense": {
+  "fr": {
+   "name": "Défense Tarrasch",
+   "idea": "Les Noirs acceptent un pion isolé en d5 en échange d'un jeu de pièces actif.",
+   "white": [
+    "Bloquer et attaquer le pion isolé (g3, Fg2, pression sur d5).",
+    "Échanger les pièces : le pion isolé souffre en finale."
+   ],
+   "black": [
+    "Utiliser l'activité des pièces et les colonnes ouvertes.",
+    "Éviter les échanges, chercher l'attaque."
+   ],
+   "tip": "Le pion isolé : faiblesse statique, mais force dynamique tant qu'il reste des pièces."
+  },
+  "en": {
+   "name": "Tarrasch Defense",
+   "idea": "Black accepts an isolated d5 pawn in exchange for active piece play.",
+   "white": [
+    "Blockade and attack the isolated pawn (g3, Bg2, pressure on d5).",
+    "Trade pieces: the isolani suffers in endgames."
+   ],
+   "black": [
+    "Use active pieces and open files.",
+    "Avoid trades, look for attack."
+   ],
+   "tip": "The isolated pawn: a static weakness but a dynamic strength while pieces remain."
+  }
+ },
+ "Indian Defense": {
+  "fr": {
+   "name": "Défense indienne",
+   "idea": "…Cf6 contre d4 : les Noirs contrôlent e4 sans s'engager. Point de départ de toutes les défenses « indiennes ».",
+   "white": [
+    "c4 et Cc3 pour prendre de l'espace, ou Cf3 et Ff4/Fg5.",
+    "Viser e4."
+   ],
+   "black": [
+    "Choisir son système : …e6 (Nimzo, ouest-indienne), …g6 (est-indienne, Grünfeld), …c5 (Benoni).",
+    "Contrôler e4."
+   ],
+   "tip": "Les défenses indiennes sont hypermodernes : contrôler le centre à distance avant de l'occuper."
+  },
+  "en": {
+   "name": "Indian Defense",
+   "idea": "…Nf6 against d4: Black controls e4 without committing. The starting point of all 'Indian' defenses.",
+   "white": [
+    "c4 and Nc3 for space, or Nf3 and Bf4/Bg5.",
+    "Aim for e4."
+   ],
+   "black": [
+    "Pick a system: …e6 (Nimzo, Queen's Indian), …g6 (King's Indian, Grünfeld), …c5 (Benoni).",
+    "Control e4."
+   ],
+   "tip": "Indian defenses are hypermodern: control the center from afar before occupying it."
+  }
+ },
+ "King's Indian Defense": {
+  "fr": {
+   "name": "Défense est-indienne",
+   "idea": "Les Noirs laissent un grand centre aux Blancs, roquent derrière le fou g7, puis attaquent avec …e5 ou …c5.",
+   "white": [
+    "Grand centre c4-d4-e4, puis attaque à l'aile dame (c5, b4).",
+    "Gagner de l'espace et étouffer le contre-jeu."
+   ],
+   "black": [
+    "…e5 et, si le centre se ferme, attaque à l'aile roi avec …f5-f4-g5.",
+    "Garder le fou g7, même s'il semble passif."
+   ],
+   "tip": "Typique : centre fermé, chaque camp attaque sur l'aile où pointent ses pions. Le plus rapide gagne."
+  },
+  "en": {
+   "name": "King's Indian Defense",
+   "idea": "Black lets White build a big center, castles behind the g7 bishop, then strikes with …e5 or …c5.",
+   "white": [
+    "Big center c4-d4-e4, then a queenside attack (c5, b4).",
+    "Gain space and smother counterplay."
+   ],
+   "black": [
+    "…e5, and if the center closes, a kingside attack with …f5-f4-g5.",
+    "Keep the g7 bishop, even if it looks passive."
+   ],
+   "tip": "Typical: closed center, each side attacks where its pawns point. The faster one wins."
+  }
+ },
+ "Grünfeld Defense": {
+  "fr": {
+   "name": "Défense Grünfeld",
+   "idea": "…d5 avec le fou en g7 : les Noirs laissent les Blancs construire un centre pour mieux l'attaquer.",
+   "white": [
+    "Variante d'échange : grand centre c3-d4-e4 et soutien solide.",
+    "Attaquer avant que la pression noire ne monte."
+   ],
+   "black": [
+    "Frapper d4 avec …c5, …Cc6 et le fou g7.",
+    "Pression constante sur le centre."
+   ],
+   "tip": "Le duel du centre : si le centre blanc tient, les Blancs sont mieux ; s'il cède, les Noirs gagnent."
+  },
+  "en": {
+   "name": "Grünfeld Defense",
+   "idea": "…d5 with the bishop on g7: Black lets White build a center in order to attack it.",
+   "white": [
+    "Exchange variation: big c3-d4-e4 center with solid support.",
+    "Attack before Black's pressure builds."
+   ],
+   "black": [
+    "Hit d4 with …c5, …Nc6 and the g7 bishop.",
+    "Constant pressure on the center."
+   ],
+   "tip": "A duel over the center: if White's center holds, White is better; if it cracks, Black wins."
+  }
+ },
+ "Nimzo-Indian Defense": {
+  "fr": {
+   "name": "Défense nimzo-indienne",
+   "idea": "…Fb4 cloue le cavalier c3 qui veut soutenir e4. Défense très respectée, riche en idées.",
+   "white": [
+    "e3, Fd3, Cf3 ; ou Dc2 pour éviter les pions doublés.",
+    "Utiliser la paire de fous si les Noirs prennent en c3."
+   ],
+   "black": [
+    "Échanger Fxc3 pour doubler les pions blancs, puis jouer contre eux.",
+    "Contrôler e4 avec …b6 et …Fb7."
+   ],
+   "tip": "Le combat fou contre cavalier : la paire de fous blanche contre la meilleure structure noire."
+  },
+  "en": {
+   "name": "Nimzo-Indian Defense",
+   "idea": "…Bb4 pins the c3 knight that wants to support e4. A highly respected defense, full of ideas.",
+   "white": [
+    "e3, Bd3, Nf3; or Qc2 to avoid doubled pawns.",
+    "Use the bishop pair if Black takes on c3."
+   ],
+   "black": [
+    "Trade Bxc3 to double White's pawns, then play against them.",
+    "Control e4 with …b6 and …Bb7."
+   ],
+   "tip": "Bishops versus knights: White's bishop pair against Black's better structure."
+  }
+ },
+ "Queen's Indian Defense": {
+  "fr": {
+   "name": "Défense ouest-indienne",
+   "idea": "…b6 et …Fb7 contrôlent e4 à distance. Défense calme et solide.",
+   "white": [
+    "g3 et Fg2 pour opposer un fou sur la grande diagonale.",
+    "Gagner de l'espace au centre."
+   ],
+   "black": [
+    "Contrôler e4 avec le fou b7 et le cavalier f6.",
+    "Libérer avec …c5 ou …d5."
+   ],
+   "tip": "Tout tourne autour de la case e4 : le camp qui la contrôle mène le jeu."
+  },
+  "en": {
+   "name": "Queen's Indian Defense",
+   "idea": "…b6 and …Bb7 control e4 from afar. A calm, solid defense.",
+   "white": [
+    "g3 and Bg2 to oppose a bishop on the long diagonal.",
+    "Gain central space."
+   ],
+   "black": [
+    "Control e4 with the b7 bishop and the f6 knight.",
+    "Free the game with …c5 or …d5."
+   ],
+   "tip": "Everything revolves around e4: whoever controls it runs the game."
+  }
+ },
+ "Bogo-Indian Defense": {
+  "fr": {
+   "name": "Défense bogo-indienne",
+   "idea": "…Fb4+ après Cf3 : cousine de la nimzo-indienne, plus calme.",
+   "white": [
+    "Parer l'échec par Fd2 ou Cbd2, puis g3 et Fg2.",
+    "Jeu positionnel au centre."
+   ],
+   "black": [
+    "Échanger le fou ou le replacer, roquer, puis …d5 ou …d6-e5.",
+    "Structure solide."
+   ],
+   "tip": "Une bonne arme pour qui veut jouer simple et sain contre 1.d4."
+  },
+  "en": {
+   "name": "Bogo-Indian Defense",
+   "idea": "…Bb4+ after Nf3: a calmer cousin of the Nimzo-Indian.",
+   "white": [
+    "Block with Bd2 or Nbd2, then g3 and Bg2.",
+    "Positional play in the center."
+   ],
+   "black": [
+    "Trade or reposition the bishop, castle, then …d5 or …d6-e5.",
+    "Solid structure."
+   ],
+   "tip": "A good weapon for simple, healthy play against 1.d4."
+  }
+ },
+ "Benoni Defense": {
+  "fr": {
+   "name": "Défense Benoni",
+   "idea": "…c5 provoque d5 : structure déséquilibrée, majorité noire à l'aile dame contre majorité blanche au centre.",
+   "white": [
+    "Avancer e4-e5 au centre pour percer.",
+    "Contrôler e5 et la case c4."
+   ],
+   "black": [
+    "…e6, …exd5, …g6 et …Fg7 : jeu sur la grande diagonale et poussée …b5.",
+    "Utiliser la colonne e semi-ouverte."
+   ],
+   "tip": "Position dynamique : la poussée e4-e5 des Blancs est souvent décisive si les Noirs restent passifs."
+  },
+  "en": {
+   "name": "Benoni Defense",
+   "idea": "…c5 provokes d5: an unbalanced structure, Black's queenside majority versus White's central majority.",
+   "white": [
+    "Push e4-e5 in the center to break through.",
+    "Control e5 and c4."
+   ],
+   "black": [
+    "…e6, …exd5, …g6 and …Bg7: long-diagonal play and the …b5 push.",
+    "Use the half-open e-file."
+   ],
+   "tip": "Dynamic: White's e4-e5 break is often decisive if Black stays passive."
+  }
+ },
+ "Benko Gambit": {
+  "fr": {
+   "name": "Gambit Benko",
+   "idea": "Les Noirs sacrifient le pion b pour ouvrir les colonnes a et b : pression durable à l'aile dame.",
+   "white": [
+    "Garder le pion et consolider, roquer.",
+    "Rendre le pion au bon moment pour simplifier."
+   ],
+   "black": [
+    "Tours sur a et b, fou g7 sur la grande diagonale.",
+    "Pression jusqu'à la finale."
+   ],
+   "tip": "Un rare gambit qui se joue pour une compensation de long terme, même en finale."
+  },
+  "en": {
+   "name": "Benko Gambit",
+   "idea": "Black gives the b-pawn to open the a- and b-files: lasting queenside pressure.",
+   "white": [
+    "Keep the pawn and consolidate, castle.",
+    "Return it at the right time to simplify."
+   ],
+   "black": [
+    "Rooks on the a- and b-files, bishop on the long diagonal.",
+    "Pressure lasting into the endgame."
+   ],
+   "tip": "A rare gambit played for long-term compensation, even in the endgame."
+  }
+ },
+ "Dutch Defense": {
+  "fr": {
+   "name": "Défense hollandaise",
+   "idea": "…f5 contrôle e4 et prépare une attaque à l'aile roi, au prix d'un roi un peu affaibli.",
+   "white": [
+    "g3, Fg2 et e4 pour ouvrir le jeu.",
+    "Exploiter la diagonale e8-h5 affaiblie."
+   ],
+   "black": [
+    "Structure « Stonewall » (…e6, …d5, …c6) ou « Léningrad » (…g6).",
+    "Attaque à l'aile roi avec …De8-h5."
+   ],
+   "tip": "La case e4 est le cœur de la hollandaise : la contrôler, c'est contrôler la partie."
+  },
+  "en": {
+   "name": "Dutch Defense",
+   "idea": "…f5 controls e4 and prepares a kingside attack, at the cost of a slightly weakened king.",
+   "white": [
+    "g3, Bg2 and e4 to open the game.",
+    "Exploit the weakened e8-h5 diagonal."
+   ],
+   "black": [
+    "Stonewall setup (…e6, …d5, …c6) or Leningrad (…g6).",
+    "Kingside attack with …Qe8-h5."
+   ],
+   "tip": "e4 is the heart of the Dutch: control it and you control the game."
+  }
+ },
+ "Old Indian Defense": {
+  "fr": {
+   "name": "Défense vieille-indienne",
+   "idea": "…Cf6, …d6 et …e5 : structure solide, plus modeste que l'est-indienne.",
+   "white": [
+    "Grand centre et gain d'espace.",
+    "Développer normalement."
+   ],
+   "black": [
+    "…Cbd7, …e5, …Fe7, roquer.",
+    "Garder e5 et attendre le bon moment pour …exd4 ou …c6."
+   ],
+   "tip": "Solide mais un peu passive : il faut un plan clair pour le fou e7."
+  },
+  "en": {
+   "name": "Old Indian Defense",
+   "idea": "…Nf6, …d6 and …e5: a solid setup, more modest than the King's Indian.",
+   "white": [
+    "Big center and space gain.",
+    "Develop normally."
+   ],
+   "black": [
+    "…Nbd7, …e5, …Be7, castle.",
+    "Hold e5 and wait for the right moment for …exd4 or …c6."
+   ],
+   "tip": "Solid but a bit passive: you need a clear plan for the e7 bishop."
+  }
+ },
+ "Trompowsky Attack": {
+  "fr": {
+   "name": "Attaque Trompowsky",
+   "idea": "Fg5 tout de suite : menace de doubler les pions noirs en prenant f6. Hors des sentiers battus.",
+   "white": [
+    "Prendre en f6 si c'est utile, sinon e3 et c3.",
+    "Jeu simple et pratique."
+   ],
+   "black": [
+    "…Ce4 attaque le fou, ou …e6 et …d5.",
+    "Garder une structure saine."
+   ],
+   "tip": "Bonne ouverture pour éviter la théorie et poser des problèmes concrets tôt."
+  },
+  "en": {
+   "name": "Trompowsky Attack",
+   "idea": "Bg5 right away: threatens to double Black's pawns with Bxf6. Off the beaten track.",
+   "white": [
+    "Take on f6 if useful, otherwise e3 and c3.",
+    "Simple, practical play."
+   ],
+   "black": [
+    "…Ne4 hits the bishop, or …e6 and …d5.",
+    "Keep a healthy structure."
+   ],
+   "tip": "A good way to dodge theory and pose concrete problems early."
+  }
+ },
+ "Blackmar-Diemer Gambit": {
+  "fr": {
+   "name": "Gambit Blackmar-Diemer",
+   "idea": "Les Blancs sacrifient le pion e4 (ou f3) pour une attaque rapide : colonne f ouverte et développement.",
+   "white": [
+    "Cc3, f3 et après …exf3, Cxf3 : toutes les pièces visent l'aile roi.",
+    "Roquer et attaquer f7 et h7."
+   ],
+   "black": [
+    "Accepter puis consolider avec …Ff5 ou …g6.",
+    "Rendre le pion si cela calme l'attaque."
+   ],
+   "tip": "Gambit risqué : sans attaque rapide, les Blancs restent simplement avec un pion de moins."
+  },
+  "en": {
+   "name": "Blackmar-Diemer Gambit",
+   "idea": "White gives the e4 (or f3) pawn for a fast attack: open f-file and development.",
+   "white": [
+    "Nc3, f3 and after …exf3, Nxf3: every piece aims at the kingside.",
+    "Castle and attack f7 and h7."
+   ],
+   "black": [
+    "Accept, then consolidate with …Bf5 or …g6.",
+    "Return the pawn if it calms the attack."
+   ],
+   "tip": "Risky: without a fast attack, White is just a pawn down."
+  }
+ },
+ "Englund Gambit": {
+  "fr": {
+   "name": "Gambit Englund",
+   "idea": "…e5 contre d4 : un gambit douteux qui tend des pièges aux joueurs pressés.",
+   "white": [
+    "Garder le pion e5 avec Cf3 et Ff4, développer.",
+    "Ne pas tomber dans les pièges sur la diagonale h4-e1."
+   ],
+   "black": [
+    "…Cc6, …De7 pour récupérer le pion et tendre des pièges.",
+    "Développer vite."
+   ],
+   "tip": "Piège célèbre : 1.d4 e5 2.dxe5 Cc6 3.Cf3 De7 4.Ff4?? Db4+ 5.Fd2 Dxb2 6.Fc3?? Fb4 ! et la partie peut finir par …Dc1 mat."
+  },
+  "en": {
+   "name": "Englund Gambit",
+   "idea": "…e5 against d4: a dubious gambit that sets traps for hasty players.",
+   "white": [
+    "Keep the e5 pawn with Nf3 and Bf4, develop.",
+    "Avoid the traps on the h4-e1 diagonal."
+   ],
+   "black": [
+    "…Nc6, …Qe7 to regain the pawn and set traps.",
+    "Develop quickly."
+   ],
+   "tip": "Famous trap: 1.d4 e5 2.dxe5 Nc6 3.Nf3 Qe7 4.Bf4?? Qb4+ 5.Bd2 Qxb2 6.Bc3?? Bb4! and the game can end with …Qc1 mate."
+  }
+ },
+ "English Opening": {
+  "fr": {
+   "name": "Ouverture anglaise",
+   "idea": "1.c4 contrôle d5 depuis le côté : ouverture souple et positionnelle, souvent avec le fou en g2.",
+   "white": [
+    "Cc3, g3, Fg2 : pression sur d5 et la grande diagonale.",
+    "Jouer à l'aile dame avec b4-b5."
+   ],
+   "black": [
+    "…e5 (sicilienne inversée), …c5 (symétrique) ou …Cf6.",
+    "Prendre le centre que les Blancs n'occupent pas encore."
+   ],
+   "tip": "Une anglaise peut transposer vers les ouvertures de 1.d4 : c'est la position qui compte, pas l'ordre des coups."
+  },
+  "en": {
+   "name": "English Opening",
+   "idea": "1.c4 controls d5 from the side: a flexible, positional opening, often with a bishop on g2.",
+   "white": [
+    "Nc3, g3, Bg2: pressure on d5 and the long diagonal.",
+    "Queenside play with b4-b5."
+   ],
+   "black": [
+    "…e5 (reversed Sicilian), …c5 (Symmetrical) or …Nf6.",
+    "Take the center White hasn't occupied yet."
+   ],
+   "tip": "The English often transposes to 1.d4 openings: the position matters, not the move order."
+  }
+ },
+ "Réti Opening": {
+  "fr": {
+   "name": "Ouverture Réti",
+   "idea": "1.Cf3 puis c4 et g3 : contrôle hypermoderne du centre, sans l'occuper tout de suite.",
+   "white": [
+    "c4, g3, Fg2, b3 et Fb2 (double fianchetto).",
+    "Attaquer le centre noir par les côtés."
+   ],
+   "black": [
+    "Occuper le centre avec …d5, …e5 si possible.",
+    "Développer harmonieusement."
+   ],
+   "tip": "L'idée de Réti : un centre occupé peut être attaqué ; un centre contrôlé de loin ne s'attaque pas."
+  },
+  "en": {
+   "name": "Réti Opening",
+   "idea": "1.Nf3 then c4 and g3: hypermodern control of the center without occupying it at once.",
+   "white": [
+    "c4, g3, Bg2, b3 and Bb2 (double fianchetto).",
+    "Attack Black's center from the sides."
+   ],
+   "black": [
+    "Occupy the center with …d5, …e5 if possible.",
+    "Develop harmoniously."
+   ],
+   "tip": "Réti's idea: an occupied center can be attacked; one controlled from afar cannot."
+  }
+ },
+ "Zukertort Opening": {
+  "fr": {
+   "name": "Ouverture Zukertort",
+   "idea": "1.Cf3 : un coup de développement qui garde toutes les options (d4, c4, g3…).",
+   "white": [
+    "Choisir ensuite son système : d4, c4, g3, ou une attaque est-indienne.",
+    "Contrôler e5 et d4."
+   ],
+   "black": [
+    "…d5 ou …Cf6, puis développer selon le choix blanc.",
+    "Occuper le centre."
+   ],
+   "tip": "Le meilleur premier coup pour qui aime la souplesse : on décide du plan plus tard."
+  },
+  "en": {
+   "name": "Zukertort Opening",
+   "idea": "1.Nf3: a developing move that keeps every option open (d4, c4, g3…).",
+   "white": [
+    "Then pick a system: d4, c4, g3, or a King's Indian Attack.",
+    "Control e5 and d4."
+   ],
+   "black": [
+    "…d5 or …Nf6, then develop according to White's choice.",
+    "Occupy the center."
+   ],
+   "tip": "The best first move for lovers of flexibility: decide the plan later."
+  }
+ },
+ "King's Indian Attack": {
+  "fr": {
+   "name": "Attaque est-indienne",
+   "idea": "Cf3, g3, Fg2, O-O, d3, Cbd2 puis e4 : un schéma universel, facile à jouer contre presque tout.",
+   "white": [
+    "Pousser e4-e5 puis attaquer à l'aile roi (Cf1-h2-g4, h4).",
+    "Garder le schéma intact."
+   ],
+   "black": [
+    "Gagner de l'espace à l'aile dame avec …c5, …b5.",
+    "Contrôler e5."
+   ],
+   "tip": "Un plan connu d'avance permet de se concentrer sur la partie plutôt que sur la théorie."
+  },
+  "en": {
+   "name": "King's Indian Attack",
+   "idea": "Nf3, g3, Bg2, O-O, d3, Nbd2 then e4: a universal setup that works against almost anything.",
+   "white": [
+    "Push e4-e5 then attack on the kingside (Nf1-h2-g4, h4).",
+    "Keep the setup intact."
+   ],
+   "black": [
+    "Gain queenside space with …c5, …b5.",
+    "Control e5."
+   ],
+   "tip": "A plan known in advance lets you focus on the game instead of theory."
+  }
+ },
+ "Bird Opening": {
+  "fr": {
+   "name": "Ouverture Bird",
+   "idea": "1.f4 contrôle e5 : hollandaise inversée, avec un roi blanc un peu affaibli.",
+   "white": [
+    "Cf3, e3, b3 et Fb2 : pression sur la grande diagonale vers e5.",
+    "Attaque à l'aile roi."
+   ],
+   "black": [
+    "…d5, …Cf6, …g6 ; ou le gambit From …e5 !?",
+    "Exploiter la diagonale e1-h4."
+   ],
+   "tip": "Le gambit From (1.f4 e5) est une réponse piégeuse : connaître …g5 et …Fd6."
+  },
+  "en": {
+   "name": "Bird Opening",
+   "idea": "1.f4 controls e5: a reversed Dutch, with a slightly weakened white king.",
+   "white": [
+    "Nf3, e3, b3 and Bb2: pressure along the long diagonal toward e5.",
+    "Kingside attack."
+   ],
+   "black": [
+    "…d5, …Nf6, …g6; or From's Gambit …e5!?",
+    "Exploit the e1-h4 diagonal."
+   ],
+   "tip": "From's Gambit (1.f4 e5) is tricky: know the …g5 and …Bd6 ideas."
+  }
+ },
+ "Nimzo-Larsen Attack": {
+  "fr": {
+   "name": "Attaque Nimzowitsch-Larsen",
+   "idea": "1.b3 et Fb2 : le fou en fianchetto vise e5 et la grande diagonale.",
+   "white": [
+    "Fb2, e3, Cf3, puis c4 ou f4.",
+    "Pression sur e5."
+   ],
+   "black": [
+    "Occuper le centre avec …e5 et …d5.",
+    "Neutraliser le fou b2."
+   ],
+   "tip": "Une ouverture originale où le contrôle de la grande diagonale décide de tout."
+  },
+  "en": {
+   "name": "Nimzo-Larsen Attack",
+   "idea": "1.b3 and Bb2: the fianchettoed bishop aims at e5 and the long diagonal.",
+   "white": [
+    "Bb2, e3, Nf3, then c4 or f4.",
+    "Pressure on e5."
+   ],
+   "black": [
+    "Occupy the center with …e5 and …d5.",
+    "Neutralize the b2 bishop."
+   ],
+   "tip": "An original opening where control of the long diagonal decides everything."
+  }
+ },
+ "Hungarian Opening": {
+  "fr": {
+   "name": "Ouverture hongroise",
+   "idea": "1.g3 puis Fg2 : fianchetto immédiat, jeu souple et positionnel.",
+   "white": [
+    "Fg2, Cf3, O-O, puis c4 ou d4.",
+    "Utiliser la grande diagonale."
+   ],
+   "black": [
+    "Occuper le centre avec …d5 et …e5.",
+    "Développer normalement."
+   ],
+   "tip": "Souvent une transposition vers l'anglaise ou l'attaque est-indienne."
+  },
+  "en": {
+   "name": "Hungarian Opening",
+   "idea": "1.g3 then Bg2: an immediate fianchetto, flexible positional play.",
+   "white": [
+    "Bg2, Nf3, O-O, then c4 or d4.",
+    "Use the long diagonal."
+   ],
+   "black": [
+    "Occupy the center with …d5 and …e5.",
+    "Develop normally."
+   ],
+   "tip": "It often transposes to the English or the King's Indian Attack."
+  }
+ }
+}

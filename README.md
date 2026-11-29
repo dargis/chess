@@ -1,6 +1,6 @@
 # Échecs
 
-Un jeu d'échecs web en JavaScript pur, pensé d'abord pour le téléphone et confortable sur PC. On y joue contre l'ordinateur (Stockfish), du débutant au maître. Comme le [Sudoku](https://github.com/dargis/sudoku), le but est d'**apprendre en jouant** : le mode Apprendre (ouvertures expliquées, retour sur les coups, motifs tactiques) arrive par étapes.
+Un jeu d'échecs web en JavaScript pur, pensé d'abord pour le téléphone et confortable sur PC. On y joue contre l'ordinateur (Stockfish), du débutant au maître. Comme le [Sudoku](https://github.com/dargis/sudoku), le but est d'**apprendre en jouant** grâce au mode Apprendre, enrichi étape par étape.
 
 L'application s'installe sur l'écran d'accueil (PWA), fonctionne **hors ligne** (le moteur tourne dans le navigateur) et existe en **français** et en **anglais** (langue détectée automatiquement, sélecteur 🌐, `?lang=fr` ou `?lang=en` dans l'URL).
 
@@ -18,6 +18,18 @@ L'application s'installe sur l'écran d'accueil (PWA), fonctionne **hors ligne**
 - Résultat de fin de partie, **statistiques** par niveau, **copie de la partie en PGN** (pour l'analyser sur Lichess, par exemple).
 - Thèmes clair, sombre, contraste élevé ; 4 couleurs d'échiquier ; 2 jeux de pièces ; sons et vibrations.
 
+## Mode Apprendre (étape 2 : ouvertures)
+
+Activé par défaut ; bouton **Apprendre** (ou touche L) pendant la partie, ou interrupteur sur l'accueil.
+
+- **Ouverture reconnue à chaque coup** : code ECO, nom et variante, même quand on y arrive par un autre ordre de coups (la base est indexée par position). Base ouverte de Lichess, 3 865 positions, embarquée : fonctionne hors ligne.
+- **Fiche de l'ouverture** (toucher le nom) : l'idée, les plans des Blancs et des Noirs, un piège ou conseil clé. 57 fiches rédigées en français et en anglais (italienne, espagnole, sicilienne, française, Caro-Kann, gambit dame, est-indienne, Londres…).
+- **Coups conseillés** quand c'est ton tour : 2 ou 3 coups de théorie, avec flèches sur l'échiquier (toucher un coup pour l'isoler) et **pourquoi** les jouer : développement, centre, roque, fianchetto, clouage, menace, point faible f7…
+- **Retour sur ton dernier coup** : théorie, hors théorie ou jeu libre, avec ses idées et les mises en garde (dame sortie tôt, roi qui perd le roque, cavalier au bord…).
+- **Hors théorie**, l'appli rappelle les principes : pièces à développer, roquer, centre.
+- **Statistiques Lichess (facultatif)** : dans Réglages → Lichess → Se connecter. Les conseils montrent alors les coups réellement joués sur Lichess (1400 à 2200 Elo) et leurs résultats. Lichess exige un compte gratuit pour son explorateur ; sans connexion ou sans réseau, l'appli utilise sa base locale.
+- Notation en français (R, D, T, F, C) quand l'appli est en français.
+
 ### Raccourcis clavier
 | Touche | Action |
 |---|---|
@@ -25,6 +37,7 @@ L'application s'installe sur l'écran d'accueil (PWA), fonctionne **hors ligne**
 | ↑ / ↓ | Début / fin de la partie |
 | U ou Ctrl+Z | Annuler |
 | F | Retourner l'échiquier |
+| L | Mode Apprendre |
 | N | Menu de la partie |
 | Échap | Fermer une fenêtre |
 
@@ -43,7 +56,7 @@ Puis ouvrir http://localhost:8080 . Depuis le téléphone sur le même Wi-Fi : h
 ```bash
 npm test
 ```
-Les tests couvrent les règles (mat, pat, roque, prise en passant, promotion), l'annulation, la sauvegarde, les réglages des niveaux du moteur, la parité des traductions et la liste des fichiers mis en cache pour le hors ligne.
+Les tests couvrent la reconnaissance des ouvertures (transpositions comprises), les explications des coups, les fiches, les règles (mat, pat, roque, prise en passant, promotion), l'annulation, la sauvegarde, les réglages des niveaux du moteur, la parité des traductions et la liste des fichiers mis en cache pour le hors ligne.
 
 ## Publier (GitHub Pages)
 
@@ -60,7 +73,13 @@ vendor/
   stockfish/            Stockfish 19 « lite », WASM mono-thread (≈ 1,8 Mo, GPL-3)
   chess.js/             Règles du jeu (BSD-2)
   cm-chessboard/        Échiquier SVG, toucher et glisser-déposer (MIT)
+data/
+  openings.json         Base d'ouvertures par position (générée par tools/openings.mjs)
+  openings-guide.json   Fiches pédagogiques FR / EN
 src/
+  learn/openings.js     Reconnaissance des ouvertures, coups de théorie, fiches
+  learn/explain.js      Pourquoi un coup : principes d'ouverture et mises en garde
+  learn/lichess.js      Connexion Lichess (OAuth PKCE) et explorateur d'ouvertures
   engine/levels.js      Niveaux → réglages UCI (Elo limité, Skill Level, profondeur)
   engine/stockfish.js   Pilote UCI du moteur dans un Web Worker
   game/game.js          Modèle de partie : coups, annulation, fin de partie, PGN, sauvegarde
@@ -71,12 +90,13 @@ src/
   styles.css            Design, thèmes (base commune avec le Sudoku)
 test/                   Tests unitaires (node --test)
 tools/icons.mjs         Génération des icônes PNG
+tools/openings.mjs      Régénère data/openings.json depuis lichess-org/chess-openings
 ```
 
 ## Feuille de route
 
 1. ✅ Version jouable contre l'ordinateur.
-2. Ouvertures : reconnaissance (codes ECO), idées et plans, coups recommandés expliqués, statistiques Lichess quand le réseau est disponible.
+2. ✅ Ouvertures : reconnaissance (codes ECO), idées et plans, coups recommandés expliqués, statistiques Lichess.
 3. Retour sur les coups : bon coup, imprécision, erreur, gaffe, avec explication et meilleur coup ; indices progressifs.
 4. Motifs tactiques : fourchette, clouage, enfilade, attaque à la découverte.
 5. Fiches de cours et exercices.

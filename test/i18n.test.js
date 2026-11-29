@@ -49,6 +49,9 @@ test('chaque clé utilisée par l’interface existe', () => {
   ]);
   for (const l of LEVELS) keys.add(`level.${l.id}.name`).add(`level.${l.id}.desc`);
   for (const r of ['win', 'draw', 'loss']) keys.add(`result.${r}`);
+  for (const k of ['castle', 'capture', 'recapture', 'check', 'develop', 'fianchetto', 'fianchettoPrep', 'centerPawn', 'centerControl', 'centerBreak', 'flankStrike', 'prepare', 'weakPoint', 'pin', 'threat', 'defenderPressure', 'gambit', 'earlyQueen', 'kingMove', 'kingPawns', 'sameTwice', 'knightRim', 'edgePawn', 'flexible']) keys.add(`why.${k}`);
+  for (const k of ['p', 'n', 'b', 'r', 'q', 'k']) keys.add(`piece.${k}`);
+  for (const k of ['book', 'leftBook', 'free']) keys.add(`learn.status.${k}`);
   for (const r of ['checkmate', 'stalemate', 'material', 'repetition', 'fifty', 'resign']) keys.add(`reason.${r}`).add(`reason.${r}Long`);
   for (const code of CODES) {
     const flat = FLAT[code];

@@ -63,13 +63,14 @@
           <span data-icon="play"></span> <span data-i18n="home.play"></span>
         </button>
 
-        <div class="card card-soon">
+        <label class="card card-learn switch-row">
           <span class="card-icon" data-icon="cap"></span>
           <span class="card-text">
             <span class="card-title" data-i18n="home.learnTitle"></span>
             <span class="card-meta" data-i18n="home.learnText"></span>
           </span>
-        </div>
+          <input type="checkbox" class="switch" id="home-learn" data-i18n-aria="learn.toggle">
+        </label>
 
         <p class="home-foot" data-i18n="home.tip"></p>
       </div>
@@ -120,6 +121,17 @@
         <div class="controls-col">
           <div class="status" id="status" aria-live="polite"></div>
 
+          <section class="learn" id="learn" data-i18n-aria="learn.title" hidden>
+            <button class="opening" id="opening" data-action="opening-sheet">
+              <span class="eco" id="op-eco"></span>
+              <span class="op-text"><span class="op-name" id="op-name"></span><span class="op-var" id="op-var"></span></span>
+              <span class="chev" data-icon="chevron"></span>
+            </button>
+            <p class="op-idea" id="op-idea"></p>
+            <div class="last-move" id="last-move" hidden></div>
+            <div class="advice" id="advice"></div>
+          </section>
+
           <div class="moves" id="moves" data-i18n-aria="game.moves" tabindex="0"></div>
 
           <div class="toolbar">
@@ -127,6 +139,7 @@
             <button class="tool" data-action="flip"><span data-icon="flip"></span><span data-i18n="tool.flip"></span></button>
             <button class="tool" data-action="nav-prev" id="prev-btn"><span data-icon="prev"></span><span data-i18n="tool.prev"></span></button>
             <button class="tool" data-action="nav-next" id="next-btn"><span data-icon="next"></span><span data-i18n="tool.next"></span></button>
+            <button class="tool tool-learn" data-action="learn" id="learn-btn" aria-pressed="false"><span data-icon="cap"></span><span data-i18n="tool.learn"></span></button>
             <button class="tool" data-action="game-menu"><span data-icon="more"></span><span data-i18n="tool.menu"></span></button>
           </div>
           <p class="kbd-help" data-i18n="game.kbdHelp"></p>
