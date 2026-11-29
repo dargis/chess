@@ -1,0 +1,14 @@
+{
+  "name": "chess",
+  "version": "0.1.0",
+  "description": "Échecs : jouer contre Stockfish et apprendre (PWA)",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "icons": "node tools/icons.mjs",
+    "serve": "npx --yes http-server -c-1 -p 8080 ."
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  },
+  "type": "module"
+}

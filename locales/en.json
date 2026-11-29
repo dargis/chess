@@ -1,0 +1,178 @@
+{
+  "app": {
+    "title": "Chess",
+    "description": "Play chess against the computer, from beginner to master, and learn as you play."
+  },
+  "home": {
+    "inProgress": "Game in progress",
+    "continue": "Resume",
+    "continueTitle": "{level} · playing {color}",
+    "continueMeta": {
+      "one": "{count} move played",
+      "other": "{count} moves played"
+    },
+    "opponent": "Opponent",
+    "difficulty": "Computer level",
+    "yourColor": "Your color",
+    "play": "Play",
+    "learnTitle": "Learn mode: coming soon",
+    "learnText": "Explained openings, feedback on your moves and tactical patterns arrive in the next versions.",
+    "tip": "Tip: tap a piece then its destination square, or drag it."
+  },
+  "color": {
+    "white": "White",
+    "black": "Black",
+    "random": "Random"
+  },
+  "level": {
+    "elo": "≈ {elo} Elo",
+    "beginner": {
+      "name": "Beginner",
+      "desc": "To discover the game: the computer barely looks one move ahead and often hangs pieces."
+    },
+    "easy": {
+      "name": "Easy",
+      "desc": "Knows the rules and takes what you leave, but still makes clear mistakes."
+    },
+    "medium": {
+      "name": "Medium",
+      "desc": "A novice club player: solid, but misses tactics. A good level to improve."
+    },
+    "hard": {
+      "name": "Hard",
+      "desc": "A strong club player: punishes mistakes and plays coherent plans."
+    },
+    "expert": {
+      "name": "Expert",
+      "desc": "Master level: very few mistakes, you must play precisely."
+    },
+    "master": {
+      "name": "Master",
+      "desc": "Full-strength Stockfish: nearly unbeatable, ideal for seeing perfect play."
+    }
+  },
+  "game": {
+    "aria": "Game in progress",
+    "sub": "You play {color} · ≈ {elo} Elo",
+    "you": "You",
+    "computer": "Computer · {level}",
+    "moves": "Moves played",
+    "noMoves": "No moves yet.",
+    "reviewing": "Move {n} of {total}",
+    "backToGame": "Back to game",
+    "kbdHelp": "← → browse moves · U or Ctrl+Z undo · F flip · N menu"
+  },
+  "tool": {
+    "undo": "Undo",
+    "flip": "Flip",
+    "prev": "Previous",
+    "next": "Next",
+    "menu": "Menu"
+  },
+  "status": {
+    "yourTurn": "Your move",
+    "youInCheck": "Check! Protect your king.",
+    "thinking": "The computer is thinking…",
+    "loadingEngine": "Loading the engine…",
+    "engineError": "The engine could not start. Reload the page."
+  },
+  "result": {
+    "win": "Victory!",
+    "draw": "Draw",
+    "loss": "Defeat",
+    "moves": "moves",
+    "wins": "wins ({level})",
+    "streak": "streak",
+    "again": "Play again",
+    "review": "Review",
+    "changeLevel": "Change level"
+  },
+  "reason": {
+    "checkmate": "checkmate",
+    "stalemate": "stalemate",
+    "material": "insufficient material",
+    "repetition": "threefold repetition",
+    "fifty": "fifty-move rule",
+    "resign": "resignation",
+    "checkmateLong": "The game ends in checkmate.",
+    "stalemateLong": "The side to move has no legal move and is not in check: stalemate, the game is drawn.",
+    "materialLong": "Neither side has enough material to checkmate: the game is drawn.",
+    "repetitionLong": "The same position occurred three times: the game is drawn.",
+    "fiftyLong": "50 moves without a capture or pawn move: the game is drawn.",
+    "resignLong": "You resigned. Review the game to see where it turned."
+  },
+  "menu": {
+    "title": "Game",
+    "more": "More options",
+    "newGame": "New game",
+    "changeLevel": "Change level or color",
+    "copyPgn": "Copy game (PGN)",
+    "showResult": "Show result",
+    "resign": "Resign"
+  },
+  "common": {
+    "home": "Home",
+    "close": "Close",
+    "tapAgain": "Tap again to confirm",
+    "tapAgainNew": "Tap again: the current game will be lost",
+    "tapAgainResign": "Tap again to resign"
+  },
+  "stats": {
+    "title": "Statistics",
+    "played": "Games",
+    "won": "Won",
+    "drawn": "Drawn",
+    "lost": "Lost",
+    "bestStreak": "Streak"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "board": "Board",
+    "piecesTitle": "Pieces",
+    "opts": {
+      "theme": {
+        "auto": "Auto",
+        "light": "Light",
+        "dark": "Dark",
+        "contrast": "Contrast"
+      },
+      "pieces": {
+        "standard": "Classic",
+        "staunty": "Modern"
+      },
+      "boardTheme": {
+        "wood": "Wood",
+        "green": "Green",
+        "blue": "Blue",
+        "gray": "Gray"
+      }
+    },
+    "groups": {
+      "play": "Play",
+      "look": "Display",
+      "feel": "Sound and feel"
+    },
+    "items": {
+      "showLegal": "Show possible moves",
+      "showLastMove": "Highlight last move",
+      "autoQueen": "Auto-promote to queen",
+      "showCoords": "Coordinates (a-h, 1-8)",
+      "reduceMotion": "Reduce motion",
+      "sound": "Sounds",
+      "haptics": "Vibration"
+    },
+    "desc": {
+      "showLegal": "Dots appear on the squares the touched piece can reach.",
+      "autoQueen": "Otherwise you pick the piece on each promotion."
+    },
+    "about": "Chess v{version} · Stockfish 19 engine · works offline",
+    "reset": "Clear statistics"
+  },
+  "toast": {
+    "youPlay": "Random pick: you play {color}",
+    "pgnCopied": "Game copied as PGN",
+    "statsReset": "Statistics cleared"
+  }
+}

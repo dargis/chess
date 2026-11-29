@@ -1,0 +1,178 @@
+{
+  "app": {
+    "title": "Échecs",
+    "description": "Jouez aux échecs contre l'ordinateur, du débutant au maître, et apprenez en jouant."
+  },
+  "home": {
+    "inProgress": "Partie en cours",
+    "continue": "Reprendre",
+    "continueTitle": "{level} · avec les {color}",
+    "continueMeta": {
+      "one": "{count} coup joué",
+      "other": "{count} coups joués"
+    },
+    "opponent": "Adversaire",
+    "difficulty": "Niveau de l'ordinateur",
+    "yourColor": "Ta couleur",
+    "play": "Jouer",
+    "learnTitle": "Mode Apprendre : bientôt",
+    "learnText": "Ouvertures expliquées, retour sur tes coups et motifs tactiques arrivent dans les prochaines versions.",
+    "tip": "Astuce : touche une pièce puis sa case d'arrivée, ou fais-la glisser."
+  },
+  "color": {
+    "white": "Blancs",
+    "black": "Noirs",
+    "random": "Hasard"
+  },
+  "level": {
+    "elo": "≈ {elo} Elo",
+    "beginner": {
+      "name": "Débutant",
+      "desc": "Pour découvrir le jeu : l'ordinateur voit à peine un coup à l'avance et laisse souvent des pièces en prise."
+    },
+    "easy": {
+      "name": "Facile",
+      "desc": "Connaît les règles et prend ce qu'on lui laisse, mais commet encore des erreurs nettes."
+    },
+    "medium": {
+      "name": "Moyen",
+      "desc": "Un joueur de club débutant : solide, mais il rate des tactiques. Bon niveau pour progresser."
+    },
+    "hard": {
+      "name": "Difficile",
+      "desc": "Un bon joueur de club : punit les erreurs et joue des plans cohérents."
+    },
+    "expert": {
+      "name": "Expert",
+      "desc": "Niveau maître : très peu de fautes, il faut jouer avec précision."
+    },
+    "master": {
+      "name": "Maître",
+      "desc": "Stockfish à pleine puissance : presque imbattable, idéal pour voir le jeu parfait."
+    }
+  },
+  "game": {
+    "aria": "Partie en cours",
+    "sub": "Tu joues les {color} · ≈ {elo} Elo",
+    "you": "Toi",
+    "computer": "Ordinateur · {level}",
+    "moves": "Coups joués",
+    "noMoves": "Aucun coup pour l'instant.",
+    "reviewing": "Coup {n} sur {total}",
+    "backToGame": "Revenir à la partie",
+    "kbdHelp": "← → parcourir les coups · U ou Ctrl+Z annuler · F retourner · N menu"
+  },
+  "tool": {
+    "undo": "Annuler",
+    "flip": "Retourner",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "menu": "Menu"
+  },
+  "status": {
+    "yourTurn": "À toi de jouer",
+    "youInCheck": "Échec ! Protège ton roi.",
+    "thinking": "L'ordinateur réfléchit…",
+    "loadingEngine": "Chargement du moteur…",
+    "engineError": "Le moteur n'a pas pu démarrer. Recharge la page."
+  },
+  "result": {
+    "win": "Victoire !",
+    "draw": "Partie nulle",
+    "loss": "Défaite",
+    "moves": "coups",
+    "wins": "victoires ({level})",
+    "streak": "série",
+    "again": "Rejouer",
+    "review": "Revoir",
+    "changeLevel": "Changer de niveau"
+  },
+  "reason": {
+    "checkmate": "échec et mat",
+    "stalemate": "pat",
+    "material": "matériel insuffisant",
+    "repetition": "triple répétition",
+    "fifty": "règle des 50 coups",
+    "resign": "abandon",
+    "checkmateLong": "La partie se termine par échec et mat.",
+    "stalemateLong": "Le camp au trait n'a aucun coup légal sans être en échec : c'est le pat, la partie est nulle.",
+    "materialLong": "Aucun des deux camps n'a assez de pièces pour mater : la partie est nulle.",
+    "repetitionLong": "La même position est apparue trois fois : la partie est nulle.",
+    "fiftyLong": "50 coups sans prise ni mouvement de pion : la partie est nulle.",
+    "resignLong": "Tu as abandonné. Analyse la partie pour comprendre où elle a basculé."
+  },
+  "menu": {
+    "title": "Partie",
+    "more": "Plus d'options",
+    "newGame": "Nouvelle partie",
+    "changeLevel": "Changer de niveau ou de couleur",
+    "copyPgn": "Copier la partie (PGN)",
+    "showResult": "Voir le résultat",
+    "resign": "Abandonner"
+  },
+  "common": {
+    "home": "Accueil",
+    "close": "Fermer",
+    "tapAgain": "Touche encore pour confirmer",
+    "tapAgainNew": "Touche encore : la partie en cours sera perdue",
+    "tapAgainResign": "Touche encore pour abandonner"
+  },
+  "stats": {
+    "title": "Statistiques",
+    "played": "Parties",
+    "won": "Gagnées",
+    "drawn": "Nulles",
+    "lost": "Perdues",
+    "bestStreak": "Série"
+  },
+  "settings": {
+    "title": "Réglages",
+    "language": "Langue",
+    "theme": "Thème",
+    "board": "Échiquier",
+    "piecesTitle": "Pièces",
+    "opts": {
+      "theme": {
+        "auto": "Auto",
+        "light": "Clair",
+        "dark": "Sombre",
+        "contrast": "Contraste"
+      },
+      "pieces": {
+        "standard": "Classiques",
+        "staunty": "Modernes"
+      },
+      "boardTheme": {
+        "wood": "Bois",
+        "green": "Vert",
+        "blue": "Bleu",
+        "gray": "Gris"
+      }
+    },
+    "groups": {
+      "play": "Jeu",
+      "look": "Affichage",
+      "feel": "Sons et sensations"
+    },
+    "items": {
+      "showLegal": "Montrer les coups possibles",
+      "showLastMove": "Surligner le dernier coup",
+      "autoQueen": "Promotion automatique en dame",
+      "showCoords": "Coordonnées (a-h, 1-8)",
+      "reduceMotion": "Réduire les animations",
+      "sound": "Sons",
+      "haptics": "Vibrations"
+    },
+    "desc": {
+      "showLegal": "Des points apparaissent sur les cases où la pièce touchée peut aller.",
+      "autoQueen": "Sinon, tu choisis la pièce à chaque promotion."
+    },
+    "about": "Échecs v{version} · moteur Stockfish 19 · fonctionne hors ligne",
+    "reset": "Effacer les statistiques"
+  },
+  "toast": {
+    "youPlay": "Le hasard a choisi : tu joues les {color}",
+    "pgnCopied": "Partie copiée au format PGN",
+    "statsReset": "Statistiques effacées"
+  }
+}
