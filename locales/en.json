@@ -15,8 +15,8 @@
     "difficulty": "Computer level",
     "yourColor": "Your color",
     "play": "Play",
-    "learnTitle": "Learn mode: coming soon",
-    "learnText": "Explained openings, feedback on your moves and tactical patterns arrive in the next versions.",
+    "learnTitle": "Learn mode",
+    "learnText": "Opening name, ideas and plans, explained move suggestions and feedback on your moves.",
     "tip": "Tip: tap a piece then its destination square, or drag it."
   },
   "color": {
@@ -60,14 +60,15 @@
     "noMoves": "No moves yet.",
     "reviewing": "Move {n} of {total}",
     "backToGame": "Back to game",
-    "kbdHelp": "← → browse moves · U or Ctrl+Z undo · F flip · N menu"
+    "kbdHelp": "← → browse moves · U or Ctrl+Z undo · F flip · L learn · N menu"
   },
   "tool": {
     "undo": "Undo",
     "flip": "Flip",
     "prev": "Previous",
     "next": "Next",
-    "menu": "Menu"
+    "menu": "Menu",
+    "learn": "Learn"
   },
   "status": {
     "yourTurn": "Your move",
@@ -152,7 +153,8 @@
     "groups": {
       "play": "Play",
       "look": "Display",
-      "feel": "Sound and feel"
+      "feel": "Sound and feel",
+      "learn": "Learning"
     },
     "items": {
       "showLegal": "Show possible moves",
@@ -161,11 +163,13 @@
       "showCoords": "Coordinates (a-h, 1-8)",
       "reduceMotion": "Reduce motion",
       "sound": "Sounds",
-      "haptics": "Vibration"
+      "haptics": "Vibration",
+      "learn": "Learn mode"
     },
     "desc": {
       "showLegal": "Dots appear on the squares the touched piece can reach.",
-      "autoQueen": "Otherwise you pick the piece on each promotion."
+      "autoQueen": "Otherwise you pick the piece on each promotion.",
+      "learn": "Current opening, explained suggestions, feedback on your moves. Key L."
     },
     "about": "Chess v{version} · Stockfish 19 engine · works offline",
     "reset": "Clear statistics"
@@ -174,5 +178,82 @@
     "youPlay": "Random pick: you play {color}",
     "pgnCopied": "Game copied as PGN",
     "statsReset": "Statistics cleared"
+  },
+  "piece": {
+    "letters": "KQRBN",
+    "p": "the pawn",
+    "n": "the knight",
+    "b": "the bishop",
+    "r": "the rook",
+    "q": "the queen",
+    "k": "the king"
+  },
+  "learn": {
+    "title": "Learn",
+    "toggle": "Turn on Learn mode",
+    "on": "Learn mode on",
+    "off": "Learn mode off",
+    "unknownOpening": "Unlisted opening",
+    "startPosition": "Starting position",
+    "startIdea": "The principles: take the center, develop your knights and bishops, then castle.",
+    "yourMove": "Your move",
+    "status": {
+      "book": "theory",
+      "leftBook": "out of theory",
+      "free": "free play"
+    },
+    "waitTurn": "Suggestions appear when it's your turn.",
+    "outOfBook": "No known theory here: follow the principles",
+    "todoDevelop": "Develop: {pieces}",
+    "todoCastle": "Castle to keep your king safe",
+    "todoCenter": "Hold or contest the center (d4, e4, d5, e5)",
+    "lichessMoves": {
+      "one": "Moves played on Lichess ({count} game)",
+      "other": "Moves played on Lichess ({count} games)"
+    },
+    "bookMoves": "Book moves",
+    "wdl": "White wins / draws / Black wins",
+    "popular": "{pct}% of lines",
+    "idea": "The idea",
+    "whitePlans": "White's plans",
+    "blackPlans": "Black's plans",
+    "noGuide": "No detailed guide for this opening yet. Apply the principles: center, development, castling.",
+    "namesNote": "Variation names come from the Lichess open database."
+  },
+  "why": {
+    "castle": "Castles: tucks the king away and brings the rook toward the center.",
+    "capture": "Captures {piece}.",
+    "recapture": "Recaptures {piece}: restores material balance.",
+    "check": "Gives check: the opponent must respond.",
+    "develop": "Develops {piece}: one more piece joins the game.",
+    "fianchetto": "Fianchetto: the bishop eyes the long diagonal.",
+    "fianchettoPrep": "Prepares to fianchetto the bishop.",
+    "centerPawn": "Occupies the center ({sq}).",
+    "centerControl": "Controls the center ({squares}).",
+    "centerBreak": "Strikes the opponent's center (pawn on {sq}).",
+    "flankStrike": "Hits the opponent's center from the side (pawn on {sq}).",
+    "prepare": "Prepares the {sq} push.",
+    "weakPoint": "Aims at {sq}, a weak point defended only by the king.",
+    "pin": "Pins {piece} to {behind}.",
+    "threat": "Attacks {piece} on {sq}.",
+    "defenderPressure": "Pressures {piece}, which defends {sq}.",
+    "gambit": "Offers a pawn to gain time or open lines (gambit).",
+    "earlyQueen": "Careful: an early queen becomes a target.",
+    "kingMove": "Careful: the king loses the right to castle.",
+    "kingPawns": "Careful: weakens the king's shelter.",
+    "sameTwice": "Careful: moving the same piece twice delays development.",
+    "knightRim": "Careful: a knight on the rim is dim.",
+    "flexible": "A flexible move that keeps several plans open.",
+    "edgePawn": "Careful: an early edge-pawn move doesn't fight for the center."
+  },
+  "lichess": {
+    "title": "Lichess statistics",
+    "desc": "Adds the moves actually played on Lichess, with results, to the suggestions. Needs a free Lichess account; offline, the app uses its own database.",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "connectedAs": "Connected to Lichess: {name}",
+    "connectedToast": "Connected to Lichess",
+    "failed": "Lichess connection failed",
+    "disconnected": "Disconnected from Lichess"
   }
 }

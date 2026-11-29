@@ -75,6 +75,8 @@ export class BoardView {
   async setOrientation(color, animate = true) {
     if (color === this.orientation) return;
     this.orientation = color;
+    // Sans animation : on reconstruit l'échiquier (évite les conflits avec la file d'animations en cours).
+    if (!(animate && this.style.animate)) { this.build(); return; }
     return this.board.setOrientation(color === 'w' ? COLOR.white : COLOR.black, animate && this.style.animate);
   }
 
@@ -163,6 +165,6 @@ export class BoardView {
     this.board.state.moveInputProcess.then(() => setTimeout(fn, 0));
   }
 
-  addArrow(from, to, type = 'info') { this.board.addArrow({ class: `arrow-${type}` }, from, to); }
+  addArrow(from, to, type = 'best') { this.board.addArrow({ class: `arrow-${type}` }, from, to); }
   clearArrows() { this.board.removeArrows(); }
 }

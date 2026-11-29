@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS = {
   reduceMotion: false,
   lastLevel: 'medium',
   lastColor: 'w',       // w | b | random
+  learn: true,          // mode Apprendre (ouvertures, conseils, retour sur les coups)
 };
 export function loadSettings() { return { ...DEFAULT_SETTINGS, ...load('settings', {}) }; }
 export const saveSettings = (s) => save('settings', s);

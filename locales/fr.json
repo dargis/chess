@@ -15,8 +15,8 @@
     "difficulty": "Niveau de l'ordinateur",
     "yourColor": "Ta couleur",
     "play": "Jouer",
-    "learnTitle": "Mode Apprendre : bientôt",
-    "learnText": "Ouvertures expliquées, retour sur tes coups et motifs tactiques arrivent dans les prochaines versions.",
+    "learnTitle": "Mode Apprendre",
+    "learnText": "Nom de l'ouverture, idées et plans, coups conseillés expliqués et retour sur tes coups.",
     "tip": "Astuce : touche une pièce puis sa case d'arrivée, ou fais-la glisser."
   },
   "color": {
@@ -60,14 +60,15 @@
     "noMoves": "Aucun coup pour l'instant.",
     "reviewing": "Coup {n} sur {total}",
     "backToGame": "Revenir à la partie",
-    "kbdHelp": "← → parcourir les coups · U ou Ctrl+Z annuler · F retourner · N menu"
+    "kbdHelp": "← → parcourir les coups · U ou Ctrl+Z annuler · F retourner · L apprendre · N menu"
   },
   "tool": {
     "undo": "Annuler",
     "flip": "Retourner",
     "prev": "Précédent",
     "next": "Suivant",
-    "menu": "Menu"
+    "menu": "Menu",
+    "learn": "Apprendre"
   },
   "status": {
     "yourTurn": "À toi de jouer",
@@ -152,7 +153,8 @@
     "groups": {
       "play": "Jeu",
       "look": "Affichage",
-      "feel": "Sons et sensations"
+      "feel": "Sons et sensations",
+      "learn": "Apprentissage"
     },
     "items": {
       "showLegal": "Montrer les coups possibles",
@@ -161,11 +163,13 @@
       "showCoords": "Coordonnées (a-h, 1-8)",
       "reduceMotion": "Réduire les animations",
       "sound": "Sons",
-      "haptics": "Vibrations"
+      "haptics": "Vibrations",
+      "learn": "Mode Apprendre"
     },
     "desc": {
       "showLegal": "Des points apparaissent sur les cases où la pièce touchée peut aller.",
-      "autoQueen": "Sinon, tu choisis la pièce à chaque promotion."
+      "autoQueen": "Sinon, tu choisis la pièce à chaque promotion.",
+      "learn": "Ouverture en cours, coups conseillés expliqués, retour sur tes coups. Touche L."
     },
     "about": "Échecs v{version} · moteur Stockfish 19 · fonctionne hors ligne",
     "reset": "Effacer les statistiques"
@@ -174,5 +178,82 @@
     "youPlay": "Le hasard a choisi : tu joues les {color}",
     "pgnCopied": "Partie copiée au format PGN",
     "statsReset": "Statistiques effacées"
+  },
+  "piece": {
+    "letters": "RDTFC",
+    "p": "le pion",
+    "n": "le cavalier",
+    "b": "le fou",
+    "r": "la tour",
+    "q": "la dame",
+    "k": "le roi"
+  },
+  "learn": {
+    "title": "Apprendre",
+    "toggle": "Activer le mode Apprendre",
+    "on": "Mode Apprendre activé",
+    "off": "Mode Apprendre désactivé",
+    "unknownOpening": "Ouverture non répertoriée",
+    "startPosition": "Position de départ",
+    "startIdea": "Les principes : occupe le centre, développe tes cavaliers et tes fous, puis roque.",
+    "yourMove": "Ton coup",
+    "status": {
+      "book": "théorie",
+      "leftBook": "hors théorie",
+      "free": "jeu libre"
+    },
+    "waitTurn": "Les conseils s'affichent quand c'est à toi de jouer.",
+    "outOfBook": "Plus de théorie connue ici : suis les principes",
+    "todoDevelop": "Développer : {pieces}",
+    "todoCastle": "Roquer pour mettre le roi à l’abri",
+    "todoCenter": "Garder ou disputer le contrôle du centre (d4, e4, d5, e5)",
+    "lichessMoves": {
+      "one": "Coups joués sur Lichess ({count} partie)",
+      "other": "Coups joués sur Lichess ({count} parties)"
+    },
+    "bookMoves": "Coups de théorie",
+    "wdl": "Victoires blancs / nulles / victoires noirs",
+    "popular": "{pct} % des lignes",
+    "idea": "L'idée",
+    "whitePlans": "Plans des Blancs",
+    "blackPlans": "Plans des Noirs",
+    "noGuide": "Pas encore de fiche détaillée pour cette ouverture. Applique les principes : centre, développement, roque.",
+    "namesNote": "Les noms des variantes viennent de la base ouverte de Lichess (en anglais)."
+  },
+  "why": {
+    "castle": "Roque : met le roi à l’abri et rapproche la tour du centre.",
+    "capture": "Prend {piece}.",
+    "recapture": "Reprend {piece} : rétablit l’équilibre matériel.",
+    "check": "Donne échec : l’adversaire doit répondre.",
+    "develop": "Développe {piece} : une pièce de plus entre en jeu.",
+    "fianchetto": "Fianchetto : le fou vise la grande diagonale.",
+    "fianchettoPrep": "Prépare le fianchetto du fou.",
+    "centerPawn": "Occupe le centre (case {sq}).",
+    "centerControl": "Contrôle le centre ({squares}).",
+    "centerBreak": "Frappe le centre adverse (pion {sq}).",
+    "flankStrike": "Attaque le centre adverse par le côté (pion {sq}).",
+    "prepare": "Prépare la poussée {sq}.",
+    "weakPoint": "Vise {sq}, point faible défendu seulement par le roi.",
+    "pin": "Cloue {piece} devant {behind}.",
+    "threat": "Attaque {piece} en {sq}.",
+    "defenderPressure": "Met la pression sur {piece} qui défend {sq}.",
+    "gambit": "Offre un pion pour gagner du temps ou ouvrir des lignes (gambit).",
+    "earlyQueen": "Attention : la dame sortie tôt devient une cible.",
+    "kingMove": "Attention : le roi perd le droit de roquer.",
+    "kingPawns": "Attention : affaiblit l’abri du roi.",
+    "sameTwice": "Attention : rejouer une pièce déjà sortie retarde le développement.",
+    "knightRim": "Attention : cavalier au bord, cavalier qui dort.",
+    "flexible": "Coup souple qui garde plusieurs plans possibles.",
+    "edgePawn": "Attention : un pion de bord avancé tôt ne participe pas à la lutte pour le centre."
+  },
+  "lichess": {
+    "title": "Statistiques Lichess",
+    "desc": "Ajoute aux conseils les coups réellement joués sur Lichess, avec les résultats. Nécessite un compte Lichess gratuit ; sans réseau, l'appli utilise sa propre base.",
+    "connect": "Se connecter",
+    "disconnect": "Déconnecter",
+    "connectedAs": "Connecté à Lichess : {name}",
+    "connectedToast": "Connecté à Lichess",
+    "failed": "La connexion à Lichess a échoué",
+    "disconnected": "Déconnecté de Lichess"
   }
 }
