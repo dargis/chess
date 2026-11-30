@@ -12,8 +12,9 @@ import { loadOpenings, openingsReady, identify, lookup, bookMoves, guideFor, spl
 import { explainMove } from './learn/explain.js';
 import * as lichess from './learn/lichess.js';
 import { annotate, summary, SYMBOL } from './learn/review.js';
+import { MOTIFS, findTactic, pvSan } from './learn/tactics.js';
 
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.4.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
@@ -251,7 +252,7 @@ async function nextTurn() {
 
 function afterMove(m) {
   const g = S.game;
-  if (m.color === g.playerColor) reviewMove(g, g.ply - 1, m);
+  if (m.color === g.playerColor) { reviewMove(g, g.ply - 1, m); tacticPlayed(m); }
   persist();
   if (g.inCheck) feedback.check();
   else if (m.captured) feedback.capture();
@@ -388,6 +389,7 @@ function renderStatus() {
   } else if (g.isPlayerTurn) {
     msg = g.inCheck ? t('status.youInCheck') : t('status.yourTurn');
     cls = g.inCheck ? 'bad' : 'accent';
+    if (learnOn() && TS.fen === g.fen && TS.tactic && !TS.mode) msg += ' · ' + t('tactic.status');
   }
   el.textContent = msg;
   el.className = `status ${cls}`;
@@ -501,6 +503,7 @@ function renderLearn() {
   if (!g || !learnOn() || !openingsReady()) {
     el.hidden = true;
     board?.clearArrows();
+    board?.setLessonMarks();
     if (learnOn()) ensureOpenings();
     return;
   }
@@ -532,6 +535,7 @@ function renderLearn() {
   const lm = $('#last-move');
   const adv = $('#advice');
   board.clearArrows();
+  board.setLessonMarks();
   let mine = null;
   if (S.view !== null && h[ply] && h[ply].color === g.playerColor) mine = { m: h[ply], i: ply, ahead: true };
   else for (let i = ply - 1; i >= Math.max(0, ply - 2); i--) if (h[i].color === g.playerColor) { mine = { m: h[i], i }; break; }
@@ -578,14 +582,18 @@ function renderLearn() {
       if (S.game === g && viewed().fen === fen) renderLearn();
     });
   }
+  // Motif tactique disponible ? (position en cours seulement)
+  const tac = S.view === null ? tacticFor(fen) : null;
+  if (tac && TS.mode) { adv.innerHTML = tacticLessonHtml(tac); drawTacticMarks(tac); return; }
+  const card = tac ? tacticCardHtml(tac) : '';
   if (LS.adviceFen !== fen) { LS.picked = null; LS.adviceFen = fen; }
   const { list, source, total } = suggestions(fen, h[ply - 1]);
   if (!list.length) {
-    adv.innerHTML = `<h3>${t('learn.outOfBook')}</h3><ul class="todo">${principlesTodo(fen, g.playerColor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    adv.innerHTML = card + `<h3>${t('learn.outOfBook')}</h3><ul class="todo">${principlesTodo(fen, g.playerColor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     return;
   }
   const head = source === 'lichess' ? t('learn.lichessMoves', { count: total }) : t('learn.bookMoves');
-  adv.innerHTML = `<h3>${head}</h3>` + list.map((m, i) => `
+  adv.innerHTML = card + `<h3>${head}</h3>` + list.map((m, i) => `
     <button class="adv-row${LS.picked === i ? ' picked' : ''}" data-adv="${i}">
       <span class="adv-san">${esc(sanL(m.san))}</span>
       <span class="adv-body">
@@ -600,6 +608,8 @@ function renderLearn() {
   });
 }
 $('#advice').addEventListener('click', (e) => {
+  const tb = e.target.closest('[data-tac]');
+  if (tb) { onTacticAction(tb.dataset.tac, tb); return; }
   const b = e.target.closest('[data-adv]');
   if (!b) return;
   const i = Number(b.dataset.adv);
@@ -628,9 +638,11 @@ function evalPos(fen) {
   if (c.isCheckmate()) p = Promise.resolve({ move: null, cp: null, mate: 0, pv: [] });
   else if (c.isStalemate() || c.isInsufficientMaterial()) p = Promise.resolve({ move: null, cp: 0, mate: null, pv: [] });
   else {
-    p = analyst.analyse(fen, { movetime: ANALYSIS_MS }).then((ls) => {
+    p = analyst.analyse(fen, { movetime: ANALYSIS_MS, multipv: 3 }).then((ls) => {
       const l = ls && ls[0];
-      return l && l.move ? { move: l.move, cp: l.cp, mate: l.mate, pv: l.pv.slice(0, 8) } : null;
+      if (!l || !l.move) return null;
+      const lines = ls.filter((x) => x.move).map((x) => ({ move: x.move, cp: x.cp, mate: x.mate, pv: x.pv.slice(0, 8) }));
+      return { move: l.move, cp: l.cp, mate: l.mate, pv: l.pv.slice(0, 8), lines };
     }, () => null);
     p.then((r) => { if (!r) evals.delete(key); });
   }
@@ -671,6 +683,147 @@ async function reviewMove(g, i, m) {
 /** Analyse les coups du joueur qui n'ont pas encore de verdict (partie reprise). */
 function reviewMissing(g) {
   g.history().forEach((m, i) => { if (m.color === g.playerColor && !g.notes[i]) reviewMove(g, i, m); });
+}
+
+// ---------------------------------------------------------------- Motifs tactiques
+// Comme les techniques du Sudoku : « Trouve-la » (avec indices) ou « Montre-moi » en 3 temps
+// (motif, raisonnement, conséquence). La maîtrise monte quand tu trouves le motif seul.
+const TS = { fen: null, tactic: undefined, mode: null, step: 1, hint: 0, played: null };
+function tacticFor(fen) {
+  if (TS.fen !== fen) Object.assign(TS, { fen, tactic: undefined, mode: null, step: 1, hint: 0 });
+  if (TS.tactic === undefined) {
+    TS.tactic = null;
+    const g = S.game;
+    evalPos(fen).then((r) => {
+      if (TS.fen !== fen) return;
+      TS.tactic = r ? findTactic(fen, r.lines || [r]) : null;
+      if (TS.tactic && S.game === g && g.fen === fen) { renderLearn(); renderStatus(); }
+    });
+  }
+  return TS.tactic;
+}
+
+function loadMastery() { return store.load('mastery', {}); }
+function bumpMastery(motif, field) {
+  const m = loadMastery();
+  m[motif] ||= { seen: 0, applied: 0, found: 0 };
+  m[motif][field]++;
+  store.save('mastery', m);
+}
+function stars(motif, m = loadMastery()) {
+  const f = m[motif]?.found || 0;
+  const n = f >= 6 ? 3 : f >= 3 ? 2 : f >= 1 ? 1 : 0;
+  return `<span class="stars" role="img" aria-label="${t('motif.mastery', { n })}">${[0, 1, 2].map((k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+
+const pieceAt = (x) => `${t(`piece.${x.type}`)} ${x.sq}`;
+function tacticParams(tac) {
+  const [front, behind] = tac.targets;
+  return {
+    move: { $san: tac.san }, piece: { $t: `piece.${tac.piece}` }, sq: tac.from,
+    targets: tac.targets.map(pieceAt), front: front ? pieceAt(front) : '', behind: behind ? pieceAt(behind) : '',
+    slider: tac.slider ? pieceAt(tac.slider) : '',
+  };
+}
+function tacticCardHtml(tac) {
+  return `<div class="tac-card">
+    <div class="tac-head">${icon('bolt')}<span>${t('tactic.available', { motif: { $t: `motif.${tac.motif}.name` } })}</span>${stars(tac.motif)}
+      <button class="icon-btn" data-tac="sheet" aria-label="${t('motif.title')}">${icon('book')}</button></div>
+    <div class="tac-actions">
+      <button class="btn btn-primary" data-tac="find">${icon('target')} ${t('tactic.find')}</button>
+      <button class="btn btn-ghost" data-tac="show">${icon('eye')} ${t('tactic.show')}</button>
+    </div></div>`;
+}
+function tacticLessonHtml(tac) {
+  const p = tacticParams(tac);
+  const name = esc(t(`motif.${tac.motif}.name`));
+  const head = `<div class="tac-head">${icon('bolt')}<span>${name}</span>${stars(tac.motif)}<button class="icon-btn" data-tac="close" aria-label="${t('common.close')}">${icon('close')}</button></div>`;
+  if (TS.mode === 'find') {
+    const hintLabel = [t('tactic.hint1'), t('tactic.hint2'), t('tactic.hint3')][Math.min(TS.hint, 2)];
+    return `<div class="tac-card">${head}
+      <p class="lesson-text">${esc(t(`motif.${tac.motif}.find`))}</p>
+      <p class="muted small">${esc(t(`motif.${tac.motif}.idea`))}</p>
+      ${TS.hint ? `<p class="legend"><i class="lg-target"></i> ${t('tactic.legendTarget')}${TS.hint >= 2 ? ` <i class="lg-focus"></i> ${t('tactic.legendPiece')}` : ''}</p>` : ''}
+      <div class="tac-actions"><button class="btn btn-ghost" data-tac="hint">${icon('bulb')} ${hintLabel}</button></div></div>`;
+  }
+  const steps = [t('tactic.step1'), t('tactic.step2'), t('tactic.step3')];
+  let body;
+  if (TS.step === 1) body = t(`motif.${tac.motif}.step1`, p);
+  else if (TS.step === 2) body = t(`motif.${tac.motif}.step2${tac.motif === 'pin' && tac.absolute ? 'Abs' : ''}`, p) + (tac.check ? ' ' + t('tactic.check') : '');
+  else {
+    const line = pvSan(TS.fen, tac.pv).map((m, i) => (m.color === 'w' ? `${m.moveNo}. ` : i === 0 ? `${m.moveNo}… ` : '') + sanL(m.san)).join(' ');
+    body = t('tactic.conseq', { line }) + ' ' + (tac.mate ? t('tactic.mate') : t('tactic.gain', { count: tac.gain }));
+  }
+  const legend = TS.step === 1 ? `<i class="lg-target"></i> ${t('tactic.legendTarget')}${tac.motif === 'discovery' ? ` <i class="lg-focus"></i> ${t('tactic.legendPiece')}` : ''}`
+    : `<i class="lg-move"></i> ${t('tactic.legendMove')} <i class="lg-target"></i> ${t('tactic.legendTarget')}`;
+  return `<div class="tac-card">${head}
+    <ol class="stepper">${steps.map((x, k) => `<li class="${k + 1 === TS.step ? 'on' : k + 1 < TS.step ? 'done' : ''}"><button data-tac="step" data-v="${k + 1}">${k + 1}. ${x}</button></li>`).join('')}</ol>
+    <p class="lesson-text${TS.step === 3 ? ' conseq' : ''}">${esc(body.charAt(0).toUpperCase() + body.slice(1))}</p>
+    <p class="legend">${legend}</p>
+    <div class="tac-actions">
+      <button class="btn btn-ghost" data-tac="step" data-v="${TS.step - 1}" ${TS.step > 1 ? '' : 'disabled'}>${icon('back')} ${t('common.previous')}</button>
+      ${TS.step < 3 ? `<button class="btn btn-primary" data-tac="step" data-v="${TS.step + 1}">${t('common.next')} ${icon('next')}</button>`
+        : `<button class="btn btn-primary" data-tac="play">${icon('check')} ${t('tactic.play')}</button>`}
+    </div></div>`;
+}
+function drawTacticMarks(tac) {
+  const targets = tac.targets.map((x) => x.sq);
+  if (TS.mode === 'find') {
+    board.setLessonMarks({ targets: TS.hint >= 1 ? targets : [], focus: TS.hint >= 2 ? [tac.from] : [] });
+    return;
+  }
+  if (TS.step === 1) { board.setLessonMarks({ targets, focus: tac.slider ? [tac.slider.sq] : [] }); return; }
+  board.setLessonMarks({ targets, focus: [tac.from] });
+  board.addArrow(tac.from, tac.to, 'best');
+  if (TS.step === 2) {
+    if (tac.motif === 'discovery') board.addArrow(tac.slider.sq, tac.targets[0].sq, 'alt');
+    else if (tac.motif === 'fork') for (const x of tac.targets) board.addArrow(tac.to, x.sq, 'alt');
+    else board.addArrow(tac.to, tac.targets[tac.targets.length - 1].sq, 'alt');
+  }
+}
+function onTacticAction(a, b) {
+  const tac = TS.tactic;
+  feedback.tap();
+  if (a === 'sheet') { openMotifsSheet(); return; }
+  if (!tac) return;
+  if (a === 'find') { TS.mode = 'find'; TS.hint = 0; }
+  if (a === 'show') { TS.mode = 'show'; TS.step = 1; bumpMastery(tac.motif, 'seen'); }
+  if (a === 'close') TS.mode = null;
+  if (a === 'step') TS.step = Math.max(1, Math.min(3, Number(b.dataset.v)));
+  if (a === 'hint') {
+    if (TS.hint >= 2) { TS.mode = 'show'; TS.step = 2; bumpMastery(tac.motif, 'seen'); }
+    else TS.hint++;
+  }
+  if (a === 'play') {
+    TS.played = 'show';
+    onPlayerMove({ from: tac.from, to: tac.to, promotion: tac.move[4] });
+    return;
+  }
+  renderLearn();
+}
+/** Le joueur vient de jouer : a-t-il trouvé le motif ? */
+function tacticPlayed(m) {
+  const tac = TS.tactic;
+  if (!tac || TS.fen !== m.before || !learnOn()) { TS.played = null; return; }
+  const name = { $t: `motif.${tac.motif}.name` };
+  if (m.lan === tac.move) {
+    if (TS.played === 'show' || TS.mode === 'show' || TS.hint >= 2) bumpMastery(tac.motif, 'applied');
+    else { bumpMastery(tac.motif, 'found'); toast(t('tactic.found', { motif: name })); }
+  } else if (TS.mode) toast(t('tactic.missed', { motif: name }));
+  TS.played = null;
+}
+
+function openMotifsSheet() {
+  const m = loadMastery();
+  openSheet(`
+    ${sheetHead(t('motif.title'))}
+    <p class="muted">${t('motif.intro')}</p>
+    ${MOTIFS.map((k) => `<section class="motif">
+      <h3>${esc(t(`motif.${k}.name`))}${stars(k, m)}</h3>
+      <p>${esc(t(`motif.${k}.idea`))}</p>
+      <p><b>${t('motif.spotLabel')}</b> ${esc(t(`motif.${k}.spot`))}</p>
+      <p class="muted">${t('motif.stats', { seen: m[k]?.seen || 0, applied: m[k]?.applied || 0, found: m[k]?.found || 0 })}</p>
+    </section>`).join('')}`, { onAction: (a) => a === 'close' && closeSheet(true), kind: 'lesson' });
 }
 
 // ---------------------------------------------------------------- Indice progressif
@@ -844,6 +997,7 @@ function openGameMenu() {
     <button class="menu-item" data-sheet="home">${icon('home')} ${t('menu.changeLevel')}</button>
     <button class="menu-item" data-sheet="flip">${icon('flip')} ${t('tool.flip')}</button>
     <button class="menu-item" data-sheet="pgn">${icon('copy')} ${t('menu.copyPgn')}</button>
+    <button class="menu-item" data-sheet="motifs">${icon('bolt')} ${t('motif.title')}</button>
     <button class="menu-item" data-sheet="stats">${icon('chart')} ${t('stats.title')}</button>
     ${over ? `<button class="menu-item" data-sheet="result">${icon('trophy')} ${t('menu.showResult')}</button>`
     : `<button class="menu-item danger" data-sheet="resign">${icon('flag')} <span>${t('menu.resign')}</span></button>`}
@@ -858,6 +1012,7 @@ function openGameMenu() {
       if (a === 'pgn') { copyPgn(); closeSheet(); }
       if (a === 'flip') { closeSheet(); flip(); }
       if (a === 'stats') openStats(g.level);
+      if (a === 'motifs') openMotifsSheet();
       if (a === 'result') openResult();
       if (a === 'resign') {
         if (b.dataset.confirm) { closeSheet(); resign(); }
@@ -1064,4 +1219,4 @@ async function init() {
 init();
 
 // Exposé pour les tests automatisés (QA navigateur).
-window.__chess = { S, engine, analyst, get board() { return board; }, Game, startGame, newGame, navigate, undo, hint, move: onPlayerMove, evalPos, openResult };
+window.__chess = { S, TS, engine, analyst, get board() { return board; }, Game, startGame, newGame, navigate, undo, hint, move: onPlayerMove, evalPos, openResult };

@@ -41,6 +41,16 @@ Un second Stockfish, à pleine force, analyse chaque coup en arrière-plan (envi
 - **Bilan de fin de partie** : précision (formule Lichess), nombre d'imprécisions, d'erreurs et de gaffes, indices utilisés, et les 3 moments clés à revoir d'un toucher.
 - Le bouton Retourner passe dans le menu de la partie (touche F toujours active).
 
+## Motifs tactiques (étape 4)
+
+Comme les techniques du Sudoku : quand un motif est jouable, le mode Apprendre le signale (« tactique possible ⚡ »).
+
+- **4 motifs** : fourchette, clouage, enfilade, attaque à la découverte. La détection est géométrique ; Stockfish confirme que le coup est parmi les meilleurs et qu'il gagne au moins 2 points de matériel (ou mate).
+- **Trouve-la** : tu cherches seul, avec des indices (les cibles, puis la pièce, puis la solution).
+- **Montre-moi**, en 3 temps : *motif* (les pièces visées), *raisonnement* (le coup et ses flèches), *conséquence* (la suite probable et le gain). Puis « Jouer ce coup ».
+- **Maîtrise** : une étoile à 1, 3 et 6 motifs trouvés seul ; fiches des motifs dans le menu de la partie.
+- Le retour sur les coups nomme les motifs : « Permet Cc7+. Motif : fourchette », « Tu as raté un motif : clouage ».
+
 ### Raccourcis clavier
 | Touche | Action |
 |---|---|
@@ -92,6 +102,7 @@ src/
   learn/openings.js     Reconnaissance des ouvertures, coups de théorie, fiches
   learn/explain.js      Pourquoi un coup : principes d'ouverture et mises en garde
   learn/lichess.js      Connexion Lichess (OAuth PKCE) et explorateur d'ouvertures
+  learn/tactics.js      Motifs tactiques : détection, gain le long de la variante
   learn/review.js       Verdict des coups (chances de gain), explications, précision, bilan
   engine/levels.js      Niveaux → réglages UCI (Elo limité, Skill Level, profondeur)
   engine/stockfish.js   Pilote UCI du moteur dans un Web Worker (jeu et analyse)
@@ -111,7 +122,7 @@ tools/openings.mjs      Régénère data/openings.json depuis lichess-org/chess-
 1. ✅ Version jouable contre l'ordinateur.
 2. ✅ Ouvertures : reconnaissance (codes ECO), idées et plans, coups recommandés expliqués, statistiques Lichess.
 3. ✅ Retour sur les coups : bon coup, imprécision, erreur, gaffe, avec explication et meilleur coup ; indices progressifs ; bilan de partie.
-4. Motifs tactiques : fourchette, clouage, enfilade, attaque à la découverte.
+4. ✅ Motifs tactiques : fourchette, clouage, enfilade, attaque à la découverte.
 5. Fiches de cours et exercices.
 
 ## Licences

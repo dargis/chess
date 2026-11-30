@@ -117,7 +117,9 @@
     "close": "Fermer",
     "tapAgain": "Touche encore pour confirmer",
     "tapAgainNew": "Touche encore : la partie en cours sera perdue",
-    "tapAgainResign": "Touche encore pour abandonner"
+    "tapAgainResign": "Touche encore pour abandonner",
+    "previous": "Précédent",
+    "next": "Suivant"
   },
   "stats": {
     "title": "Statistiques",
@@ -252,7 +254,9 @@
     "allowsReply": "Permet la réponse {move}.",
     "better": "Mieux : {move}.",
     "bestWins": "Ce coup gagnait {piece}.",
-    "missedMate": "Il y avait un mat en {n}."
+    "missedMate": "Il y avait un mat en {n}.",
+    "allowsMotif": "Permet {move}. Motif : {motif}.",
+    "missedMotif": "Tu as raté un motif : {motif}."
   },
   "lichess": {
     "title": "Statistiques Lichess",
@@ -296,5 +300,70 @@
       "other": "{count} indices utilisés"
     },
     "keyHelp": "Touche un moment pour revoir la position et le meilleur coup."
+  },
+  "tactic": {
+    "available": "Tactique possible : {motif}",
+    "find": "Trouve-la",
+    "show": "Montre-moi",
+    "step1": "Motif",
+    "step2": "Raisonnement",
+    "step3": "Conséquence",
+    "check": "En plus, c’est échec : l’adversaire doit d’abord s’occuper de son roi.",
+    "conseq": "Suite probable : {line}.",
+    "mate": "Et c’est mat !",
+    "gain": {
+      "one": "Tu gagnes {count} point de matériel.",
+      "other": "Tu gagnes {count} points de matériel."
+    },
+    "play": "Jouer ce coup",
+    "hint1": "Indice : les cibles",
+    "hint2": "Indice : la pièce",
+    "hint3": "Montre-moi",
+    "legendTarget": "cibles",
+    "legendPiece": "pièce clé",
+    "legendMove": "le coup",
+    "found": "Bravo, tu as trouvé le motif : {motif} !",
+    "missed": "Motif manqué : {motif}. Le retour sur ton coup t’explique pourquoi.",
+    "status": "tactique possible ⚡"
+  },
+  "motif": {
+    "title": "Motifs tactiques",
+    "mastery": "Maîtrise {n} sur 3",
+    "spotLabel": "Comment le repérer :",
+    "intro": "Ces motifs reviennent dans presque toutes les parties. Quand l’un d’eux est possible, le mode Apprendre te le signale : trouve-le seul pour gagner des étoiles (1, 3 et 6 fois).",
+    "stats": "Vu {seen} fois · joué avec l’aide {applied} fois · trouvé seul {found} fois.",
+    "fork": {
+      "name": "Fourchette",
+      "idea": "Une seule pièce attaque deux cibles à la fois : l’adversaire ne peut en sauver qu’une.",
+      "spot": "Cherche les pièces adverses non protégées ou plus précieuses que ton attaquant, surtout le roi et la dame. Le cavalier est le roi de la fourchette.",
+      "find": "Il y a une fourchette ici : une de tes pièces peut attaquer deux cibles d’un coup. Trouve-la et joue-la !",
+      "step1": "Regarde {targets} : une seule de tes pièces peut les attaquer en même temps.",
+      "step2": "{move} : {piece} attaque {targets} à la fois. L’adversaire ne peut pas tout sauver."
+    },
+    "pin": {
+      "name": "Clouage",
+      "idea": "Une pièce adverse ne peut plus bouger sans exposer une pièce plus précieuse placée derrière elle.",
+      "spot": "Cherche deux pièces adverses sur la même ligne, colonne ou diagonale, la plus précieuse derrière (roi, dame, tour). Ensuite, attaque la pièce clouée.",
+      "find": "Il y a un clouage ici : deux pièces adverses sont alignées. Trouve le coup qui les cloue !",
+      "step1": "{front} et {behind} sont sur la même ligne, la plus précieuse derrière.",
+      "step2": "{move} cloue {front} : si cette pièce bouge, {behind} est à prendre. Attaque-la ensuite, elle ne peut pas fuir.",
+      "step2Abs": "{move} cloue {front} contre le roi : cette pièce n’a même plus le droit de bouger. Attaque-la ensuite."
+    },
+    "skewer": {
+      "name": "Enfilade",
+      "idea": "On attaque une pièce précieuse ; quand elle s’écarte, la pièce cachée derrière tombe. C’est le contraire du clouage.",
+      "spot": "Cherche le roi ou la dame adverse alignés devant une autre pièce, sur une ligne qu’une tour, un fou ou ta dame peut prendre.",
+      "find": "Il y a une enfilade ici : une pièce précieuse est alignée devant une autre. Trouve le coup !",
+      "step1": "{front} et {behind} sont alignés, la plus précieuse devant.",
+      "step2": "{move} attaque {front}. Quand cette pièce s’écarte, {behind} est à prendre."
+    },
+    "discovery": {
+      "name": "Attaque à la découverte",
+      "idea": "En bougeant, une pièce démasque l’attaque d’une pièce à longue portée : deux menaces en un seul coup.",
+      "spot": "Cherche tes fous, tours et ta dame bloqués par ta propre pièce face à une cible adverse. Si la pièce qui bouge menace aussi quelque chose, l’adversaire ne peut pas tout parer.",
+      "find": "Il y a une attaque à la découverte ici : une de tes pièces en cache une autre. Trouve le bon coup !",
+      "step1": "{slider} vise {targets}, mais ta propre pièce en {sq} bloque la ligne.",
+      "step2": "{move} : la pièce s’écarte avec sa propre menace, et {slider} attaque {targets} en même temps."
+    }
   }
 }

@@ -381,6 +381,8 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .cm-chessboard .markers .marker.mk-legal { fill: #1b2036; opacity: .28; }
 .cm-chessboard .markers .marker.mk-capture { stroke: #1b2036; stroke-width: 3.5px; fill: none; opacity: .3; }
 .cm-chessboard .markers .marker.mk-check { fill: #e5484d; stroke: #e5484d; opacity: .55; }
+.cm-chessboard .markers .marker.mk-target { stroke: #e5484d; stroke-width: 5px; fill: none; opacity: .85; }
+.cm-chessboard .markers .marker.mk-focus { fill: #4a63f0; opacity: .35; }
 .cm-chessboard .markers .marker.mk-hint { stroke: #1e9e6a; stroke-width: 5px; fill: none; opacity: .9; }
 [data-theme="contrast"] .cm-chessboard .markers .marker.mk-legal { fill: #0050b0; opacity: .7; }
 
@@ -515,3 +517,34 @@ textarea { width: 100%; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas,
 .key-mv:hover { filter: brightness(1.05); }
 .key-mv b { white-space: nowrap; }
 .key-mv .key-why { color: var(--ink2); font-size: 12.5px; flex: 1; }
+
+/* Motifs tactiques (étape 4) */
+.stars { display: inline-flex; gap: 2px; }
+.stars i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.stars i.on { background: #f5b301; }
+.tac-card { border-radius: 14px; padding: 10px 12px; background: var(--accent-soft, var(--bg2)); margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; animation: fade-in .3s var(--ease); }
+.tac-head { display: flex; align-items: center; gap: 8px; font-weight: 750; font-size: 14.5px; }
+.tac-head svg { width: 18px; height: 18px; color: #f5b301; }
+.tac-head .stars { margin-left: auto; }
+.tac-head .icon-btn { width: 32px; height: 32px; }
+.tac-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tac-actions .btn { min-height: 38px; padding: 6px 12px; font-size: 13.5px; flex: 1; }
+.stepper { list-style: none; padding: 0; margin: 2px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stepper button { width: 100%; min-height: 32px; border-radius: 10px; background: var(--bg2); font-size: 12px; font-weight: 700; color: var(--ink2); }
+.stepper li.done button { color: var(--good); }
+.stepper li.on button { background: var(--accent); color: var(--accent-ink); }
+.lesson-text { font-size: 14.5px; line-height: 1.45; margin: 2px; animation: fade-in .3s var(--ease); }
+.lesson-text.conseq { font-weight: 700; color: var(--good); }
+.legend { font-size: 12px; color: var(--ink2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 2px; }
+.legend i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; }
+.legend .lg-target { border: 3px solid #e5484d; width: 9px; height: 9px; }
+.legend .lg-focus { background: #4a63f0; opacity: .5; border-radius: 3px; }
+.legend .lg-move { background: #1e9e6a; height: 4px; width: 20px; border-radius: 2px; }
+.motif { padding: 12px 0; border-top: 1px solid var(--line); }
+.motif:first-of-type { border-top: 0; }
+.motif h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0 0 4px; }
+.motif h3 .stars { margin-left: auto; }
+.motif p { margin: 4px 0; font-size: 14px; line-height: 1.45; }
+.motif .muted { font-size: 12.5px; }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tac-card, .lesson-text { animation: none; } }

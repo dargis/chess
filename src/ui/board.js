@@ -19,6 +19,8 @@ export const MARK = {
   capture: { class: 'mk-capture', slice: 'markerCircle' },
   check: { class: 'mk-check', slice: 'markerCircleFilled' },
   hint: { class: 'mk-hint', slice: 'markerFrame' },
+  target: { class: 'mk-target', slice: 'markerCircle' },
+  focus: { class: 'mk-focus', slice: 'markerSquare' },
 };
 
 export class BoardView {
@@ -95,6 +97,15 @@ export class BoardView {
     if (lastMove) { b.addMarker(MARK.last, lastMove.from); b.addMarker(MARK.last, lastMove.to); }
     if (check) b.addMarker(MARK.check, check);
     if (hint) b.addMarker(MARK.hint, hint);
+  }
+
+  /** Repères d'une leçon de tactique : cibles (cercles) et pièces clés (cases). */
+  setLessonMarks({ targets = [], focus = [] } = {}) {
+    const b = this.board;
+    b.removeMarkers(MARK.target);
+    b.removeMarkers(MARK.focus);
+    for (const sq of focus) b.addMarker(MARK.focus, sq);
+    for (const sq of targets) b.addMarker(MARK.target, sq);
   }
 
   clearHints() {
