@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Chess } from '../vendor/chess.js/chess.js';
-import { loadOpenings, identify, lookup, bookMoves, guideFor, splitName } from '../src/learn/openings.js';
+import { loadOpenings, identify, lookup, bookMoves, bookStats, guideFor, splitName } from '../src/learn/openings.js';
 import { explainMove } from '../src/learn/explain.js';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../data/${p}.json`, import.meta.url), 'utf8'));
@@ -79,4 +79,38 @@ test('explications : principes d’ouverture', () => {
   assert.deepEqual(keys(explainMove(START, 'a4')), ['edgePawn']);
   // Gambit dame : c4 offre un pion
   assert.ok(keys(explainMove(fensOf(['d4', 'd5']).at(-1), 'c4')).includes('flankStrike'));
+});
+
+test('statistiques embarquées : format de l’explorateur, absentes sans données', async () => {
+  const data = { book: read('openings'), guide: read('openings-guide') };
+  const key = START.split(' ').slice(0, 4).join(' ');
+  await loadOpenings({ ...data, stats: { positions: { [key]: [1000, 'e4', 600, 500, 100, 'd4', 300, 1000, 0] } } });
+  const s = bookStats(START);
+  assert.equal(s.total, 1000);
+  assert.deepEqual(s.moves[0], { san: 'e4', games: 600, white: 300, draws: 60, black: 240 });
+  assert.equal(s.moves[1].black, 0);
+  assert.equal(bookStats(fensOf(['a3']).at(-1)), null);
+  await loadOpenings(data);
+  assert.equal(bookStats(START), null);
+});
+
+test('statistiques embarquées : positions légales, coups légaux, proportions cohérentes', () => {
+  const { date, positions } = read('opening-stats');
+  assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+  const entries = Object.entries(positions);
+  assert.ok(entries.length > 7000);
+  for (const [key, [total, ...m]] of entries) {
+    const c = new Chess(`${key} 0 1`);
+    assert.ok(total >= 100, key);
+    assert.ok(m.length >= 4 && m.length <= 12 && m.length % 4 === 0, key);
+    let share = 0;
+    for (let i = 0; i < m.length; i += 4) {
+      const [san, part, white, draws] = m.slice(i, i + 4);
+      assert.doesNotThrow(() => { c.move(san); c.undo(); }, `${key} ${san}`);
+      for (const x of [part, white, draws]) assert.ok(Number.isInteger(x) && x >= 0 && x <= 1000, `${key} ${san}`);
+      assert.ok(white + draws <= 1001, `${key} ${san}`);
+      share += part;
+    }
+    assert.ok(share <= 1002, key);   // arrondis
+  }
 });

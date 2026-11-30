@@ -8,13 +8,13 @@ import { icon, hydrateIcons } from './ui/icons.js';
 import { feedback, configureFeedback } from './ui/feedback.js';
 import * as store from './ui/store.js';
 import { Chess } from '../vendor/chess.js/chess.js';
-import { loadOpenings, openingsReady, identify, lookup, bookMoves, guideFor, splitName } from './learn/openings.js';
+import { loadOpenings, openingsReady, identify, lookup, bookMoves, bookStats, guideFor, splitName } from './learn/openings.js';
 import { explainMove } from './learn/explain.js';
 import * as lichess from './learn/lichess.js';
 import { annotate, summary, SYMBOL } from './learn/review.js';
 import { MOTIFS, findTactic, pvSan, detectMotif, pvGain } from './learn/tactics.js';
 
-const APP_VERSION = '0.5.1';
+const APP_VERSION = '0.5.2';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
@@ -454,9 +454,10 @@ function reasonChips(rs, max = 3) {
   return rs.slice(0, max).map((r) => `<span class="why why-${r.tone}">${esc(t(`why.${r.k}`, r.p))}</span>`).join('');
 }
 
-/** Coups conseillés : statistiques Lichess si disponibles, sinon base locale. */
+/** Coups conseillés : statistiques Lichess en direct (connecté), sinon embarquées, sinon théorie locale. */
 function suggestions(fen, lastMove) {
-  const st = LS.statsFen === fen ? LS.stats : null;
+  const live = LS.statsFen === fen ? LS.stats : null;
+  const st = live?.moves.length ? live : bookStats(fen);
   const c = new Chess(fen);
   let list = [], source = 'book';
   if (st && st.moves.length) {

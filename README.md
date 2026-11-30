@@ -27,7 +27,8 @@ Activé par défaut ; bouton **Apprendre** (ou touche L) pendant la partie, ou i
 - **Coups conseillés** quand c'est ton tour : 2 ou 3 coups de théorie, avec flèches sur l'échiquier (toucher un coup pour l'isoler) et **pourquoi** les jouer : développement, centre, roque, fianchetto, clouage, menace, point faible f7…
 - **Retour sur ton dernier coup** : théorie, hors théorie ou jeu libre, avec ses idées et les mises en garde (dame sortie tôt, roi qui perd le roque, cavalier au bord…).
 - **Hors théorie**, l'appli rappelle les principes : pièces à développer, roquer, centre.
-- **Statistiques Lichess (facultatif)** : dans Réglages → Lichess → Se connecter. Les conseils montrent alors les coups réellement joués sur Lichess (1400 à 2200 Elo) et leurs résultats. Lichess exige un compte gratuit pour son explorateur ; sans connexion ou sans réseau, l'appli utilise sa base locale.
+- **Statistiques Lichess sans compte** : les conseils montrent les coups réellement joués sur Lichess (1400 à 2200 Elo) et leurs résultats, pour les positions de la théorie. Elles sont embarquées : tout marche hors ligne. Se connecter (Réglages → Lichess, compte gratuit) reste facultatif : les chiffres sont alors à jour et couvrent aussi les positions moins courantes. Ailleurs, l'appli utilise sa base locale.
+- `tools/opening-stats.mjs` régénère `data/opening-stats.json` (cinq à six heures, reprise possible, autorisation Lichess demandée dans le navigateur, aucun jeton enregistré).
 - Notation en français (R, D, T, F, C) quand l'appli est en français.
 
 ## Retour sur tes coups (étape 3)
@@ -109,6 +110,7 @@ vendor/
 data/
   openings.json         Base d'ouvertures par position (générée par tools/openings.mjs)
   openings-guide.json   Fiches pédagogiques FR / EN
+  opening-stats.json    Statistiques Lichess embarquées (positions de la théorie)
   puzzles.json          160 exercices par motif (base de problèmes Lichess, CC0)
 src/
   learn/openings.js     Reconnaissance des ouvertures, coups de théorie, fiches
@@ -127,6 +129,7 @@ src/
 test/                   Tests unitaires (node --test)
 tools/icons.mjs         Génération des icônes PNG
 tools/openings.mjs      Régénère data/openings.json depuis lichess-org/chess-openings
+tools/opening-stats.mjs Régénère data/opening-stats.json depuis l'explorateur Lichess
 tools/puzzles.mjs       Régénère data/puzzles.json (exercices) depuis des CSV de la base Lichess
 ```
 

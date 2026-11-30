@@ -260,7 +260,7 @@
   },
   "lichess": {
     "title": "Lichess statistics",
-    "desc": "Adds the moves actually played on Lichess, with results, to the suggestions. Needs a free Lichess account; offline, the app uses its own database.",
+    "desc": "Opening statistics are included, with no account and offline. With a free Lichess account (optional), they are up to date and also cover less common positions.",
     "connect": "Connect",
     "disconnect": "Disconnect",
     "connectedAs": "Connected to Lichess: {name}",
