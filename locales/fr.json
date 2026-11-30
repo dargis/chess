@@ -60,7 +60,7 @@
     "noMoves": "Aucun coup pour l'instant.",
     "reviewing": "Coup {n} sur {total}",
     "backToGame": "Revenir à la partie",
-    "kbdHelp": "← → parcourir les coups · U ou Ctrl+Z annuler · F retourner · L apprendre · N menu"
+    "kbdHelp": "← → parcourir les coups · U ou Ctrl+Z annuler · H indice · F retourner · L apprendre · N menu"
   },
   "tool": {
     "undo": "Annuler",
@@ -68,7 +68,8 @@
     "prev": "Précédent",
     "next": "Suivant",
     "menu": "Menu",
-    "learn": "Apprendre"
+    "learn": "Apprendre",
+    "hint": "Indice"
   },
   "status": {
     "yourTurn": "À toi de jouer",
@@ -244,7 +245,14 @@
     "sameTwice": "Attention : rejouer une pièce déjà sortie retarde le développement.",
     "knightRim": "Attention : cavalier au bord, cavalier qui dort.",
     "flexible": "Coup souple qui garde plusieurs plans possibles.",
-    "edgePawn": "Attention : un pion de bord avancé tôt ne participe pas à la lutte pour le centre."
+    "edgePawn": "Attention : un pion de bord avancé tôt ne participe pas à la lutte pour le centre.",
+    "allowsMate": "Permet un mat en {n}.",
+    "hangs": "Laisse {piece} en prise : {move}.",
+    "loses": "Perd {piece} après {move}.",
+    "allowsReply": "Permet la réponse {move}.",
+    "better": "Mieux : {move}.",
+    "bestWins": "Ce coup gagnait {piece}.",
+    "missedMate": "Il y avait un mat en {n}."
   },
   "lichess": {
     "title": "Statistiques Lichess",
@@ -255,5 +263,38 @@
     "connectedToast": "Connecté à Lichess",
     "failed": "La connexion à Lichess a échoué",
     "disconnected": "Déconnecté de Lichess"
+  },
+  "hint": {
+    "thinking": "Je cherche un indice…",
+    "piece": "Indice : joue {piece} ({sq}).",
+    "move": "Indice : {move}",
+    "why": "Indice : {move}. {why}",
+    "max": "Tu as tout l’indice : à toi de jouer !",
+    "none": "Pas d’indice disponible pour l’instant."
+  },
+  "review": {
+    "class": {
+      "best": "Meilleur coup",
+      "excellent": "Excellent",
+      "good": "Bon coup",
+      "inaccuracy": "Imprécision",
+      "mistake": "Erreur",
+      "blunder": "Gaffe",
+      "book": "Théorie"
+    },
+    "pending": "Analyse…",
+    "show": "Voir",
+    "played": "Ici tu as joué",
+    "lossTitle": "Chances de gain perdues",
+    "title": "Retour sur ta partie",
+    "accuracy": "Précision",
+    "key": "Moments clés",
+    "noKey": "Aucune erreur sérieuse. Bravo !",
+    "analysing": "Analyse de la partie en cours…",
+    "hints": {
+      "one": "{count} indice utilisé",
+      "other": "{count} indices utilisés"
+    },
+    "keyHelp": "Touche un moment pour revoir la position et le meilleur coup."
   }
 }

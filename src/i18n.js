@@ -97,8 +97,12 @@ function fmtParam(v) {
   if (typeof v !== 'object') return String(v);
   if (Array.isArray(v)) return listFormat(v.map(fmtParam));
   if ('$t' in v) return t(v.$t, v.p || {});
+  if ('$san' in v) return sanFormatter(v.$san);
   return String(v);
 }
+let sanFormatter = (s) => s;
+/** Mise en forme des coups { $san } (notation localisée, fournie par l'interface). */
+export function setSanFormatter(fn) { sanFormatter = fn; }
 function listFormat(items) {
   if (items.length <= 1) return items.join('');
   try { return new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(items); }

@@ -1,5 +1,5 @@
 // Contrôleur de l'interface : écrans, partie contre l'ordinateur, réglages, statistiques.
-import { initI18n, t, has, setLanguage, getLanguage, getLanguages, onLanguageChange } from './i18n.js';
+import { initI18n, t, has, setLanguage, getLanguage, getLanguages, onLanguageChange, setSanFormatter } from './i18n.js';
 import { Game, resolveColor } from './game/game.js';
 import { Engine } from './engine/stockfish.js';
 import { LEVELS, getLevel, humanize, MIN_THINK_MS } from './engine/levels.js';
@@ -11,8 +11,9 @@ import { Chess } from '../vendor/chess.js/chess.js';
 import { loadOpenings, openingsReady, identify, lookup, bookMoves, guideFor, splitName } from './learn/openings.js';
 import { explainMove } from './learn/explain.js';
 import * as lichess from './learn/lichess.js';
+import { annotate, summary, SYMBOL } from './learn/review.js';
 
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.3.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
@@ -31,7 +32,9 @@ const S = {
 S.level = getLevel(S.settings.lastLevel).id;
 S.colorChoice = ['w', 'b', 'random'].includes(S.settings.lastColor) ? S.settings.lastColor : 'w';
 
-const engine = new Engine();
+const engine = new Engine();   // l'adversaire (force réglée selon le niveau)
+const analyst = new Engine();  // l'analyste : pleine force, juge tes coups en arrière-plan
+const ANALYSIS_MS = 700;
 let board = null;
 const reducedMotion = () => S.settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -166,6 +169,7 @@ function startGame(g, { fresh }) {
   board.setOrientation(S.orientation, false);
   board.setPosition(g.fen, false);
   syncBoard();
+  reviewMissing(g);
   if (g.isOver) { renderGame(); return; }
   nextTurn();
 }
@@ -196,7 +200,8 @@ function syncBoard({ animate = false } = {}) {
     const turn = fen.split(' ')[1];
     check = kingSquare(fen, turn);
   }
-  board.setMarks({ lastMove: S.settings.showLastMove && last ? last : null, check });
+  const hs = hintState();
+  board.setMarks({ lastMove: S.settings.showLastMove && last ? last : null, check, hint: hs ? hs.move.slice(0, 2) : null });
   if (live && g.isPlayerTurn && !S.thinking) board.enableInput(g.playerColor);
   else board.disableInput();
 }
@@ -220,7 +225,7 @@ async function nextTurn() {
   const g = S.game;
   if (!g) return;
   if (g.isOver) { onGameOver(); return; }
-  if (g.turn !== g.computerColor || S.thinking) { syncBoard(); renderGame(); return; }
+  if (g.turn !== g.computerColor || S.thinking) { if (g.isPlayerTurn) evalPos(g.fen); syncBoard(); renderGame(); return; }
   S.thinking = true;
   syncBoard();
   renderGame();
@@ -246,6 +251,7 @@ async function nextTurn() {
 
 function afterMove(m) {
   const g = S.game;
+  if (m.color === g.playerColor) reviewMove(g, g.ply - 1, m);
   persist();
   if (g.inCheck) feedback.check();
   else if (m.captured) feedback.capture();
@@ -340,6 +346,11 @@ function renderGame() {
   $('#prev-btn').disabled = (S.view ?? g.ply) <= 0;
   $('#next-btn').disabled = S.view === null;
   renderLearn();
+  const hs = hintState();
+  const hb = $('#hint-btn');
+  hb.disabled = !(g.isPlayerTurn && S.view === null && !S.thinking);
+  hb.dataset.level = hs ? hs.level : 0;
+  if (hs && hs.level >= 2) { board.clearArrows(); board.addArrow(hs.move.slice(0, 2), hs.move.slice(2, 4), 'hint'); }
   const rb = $('#review-badge');
   rb.hidden = S.view === null;
   if (S.view !== null) $('#review-text').textContent = t('game.reviewing', { n: S.view, total: g.ply });
@@ -372,6 +383,8 @@ function renderStatus() {
     msg = t('status.engineError'); cls = 'bad';
   } else if (S.thinking) {
     msg = S.engineState === 'loading' ? t('status.loadingEngine') : t('status.thinking');
+  } else if (g.isPlayerTurn && S.view === null && (hintState() || HS.loading)) {
+    msg = hintText(); cls = 'hint';
   } else if (g.isPlayerTurn) {
     msg = g.inCheck ? t('status.youInCheck') : t('status.yourTurn');
     cls = g.inCheck ? 'bad' : 'accent';
@@ -389,7 +402,9 @@ function renderMoves() {
     html += `<span class="mv-n">${i / 2 + 1}.</span>`;
     for (const j of [i, i + 1]) {
       if (j >= h.length) break;
-      html += `<button class="mv${j + 1 === cur ? ' cur' : ''}" data-ply="${j + 1}">${esc(sanL(h[j].san))}</button>`;
+      const n = learnOn() && g.notes[j];
+      const sym = n && SYMBOL[n.cls] ? `<span class="sym sym-${n.cls}">${SYMBOL[n.cls]}</span>` : '';
+      html += `<button class="mv${j + 1 === cur ? ' cur' : ''}" data-ply="${j + 1}">${esc(sanL(h[j].san))}${sym}</button>`;
     }
   }
   if (!h.length) html = `<span class="mv-empty">${t('game.noMoves')}</span>`;
@@ -512,24 +527,43 @@ function renderLearn() {
   }
   $('#op-idea').hidden = !$('#op-idea').textContent;
 
-  // Retour sur le dernier coup du joueur (s'il est l'un des deux derniers coups visibles)
+  // Retour sur le coup du joueur. En revue, si le coup suivant est le sien, on le montre
+  // sur la position d'avant, avec le meilleur coup en flèche.
   const lm = $('#last-move');
+  const adv = $('#advice');
+  board.clearArrows();
   let mine = null;
-  for (let i = ply - 1; i >= Math.max(0, ply - 2); i--) if (h[i].color === g.playerColor) { mine = { m: h[i], i }; break; }
+  if (S.view !== null && h[ply] && h[ply].color === g.playerColor) mine = { m: h[ply], i: ply, ahead: true };
+  else for (let i = ply - 1; i >= Math.max(0, ply - 2); i--) if (h[i].color === g.playerColor) { mine = { m: h[i], i }; break; }
   if (mine) {
-    const inBook = !!lookup(mine.m.after);
-    const wasBook = mine.i === 0 || !!lookup(mine.m.before);
-    const status = inBook ? 'book' : wasBook ? 'leftBook' : 'free';
-    const rs = explainMove(mine.m.before, mine.m.lan, { lastMove: h[mine.i - 1] });
+    const note = g.notes[mine.i];
+    const bad = note && ['inaccuracy', 'mistake', 'blunder'].includes(note.cls);
     const num = `${Math.floor(mine.i / 2) + 1}.${mine.m.color === 'b' ? '..' : ''}`;
-    lm.innerHTML = `<div class="lm-head"><span class="lm-label">${t('learn.yourMove')}</span> <b>${num} ${esc(sanL(mine.m.san))}</b> <span class="tag tag-${status}">${t(`learn.status.${status}`)}</span></div><div class="whys">${reasonChips(rs)}</div>`;
+    let tag;
+    if (note) tag = `<span class="tag tag-${note.cls}">${t(`review.class.${note.cls}`)}</span>`;
+    else if (isReviewing(g, mine.i)) tag = `<span class="tag tag-pending">${t('review.pending')}</span>`;
+    else {
+      const status = lookup(mine.m.after) ? 'book' : mine.i === 0 || lookup(mine.m.before) ? 'leftBook' : 'free';
+      tag = `<span class="tag tag-${status}">${t(`learn.status.${status}`)}</span>`;
+    }
+    let rs = bad ? note.why : explainMove(mine.m.before, mine.m.lan, { lastMove: h[mine.i - 1] });
+    if (note && note.cls === 'good' && note.best) rs = [...rs.slice(0, 2), { k: 'better', p: { move: { $san: sanOf(mine.m.before, note.best) } }, tone: 'info' }];
+    const loss = bad ? `<span class="lm-loss" title="${t('review.lossTitle')}">−${Math.round(note.loss)} %</span>` : '';
+    const showBtn = bad && !mine.ahead ? `<button class="lm-show" data-show="${mine.i}">${icon('eye')}<span>${t('review.show')}</span></button>` : '';
+    lm.innerHTML = `<div class="lm-head"><span class="lm-label">${t(mine.ahead ? 'review.played' : 'learn.yourMove')}</span> <b>${num} ${esc(sanL(mine.m.san))}</b> ${tag}${loss}${showBtn}</div><div class="whys">${reasonChips(rs, bad ? 4 : 3)}</div>`;
     lm.hidden = false;
+    if (mine.ahead && note) {
+      if (note.best && note.best !== mine.m.lan) {
+        board.addArrow(mine.m.from, mine.m.to, 'played');
+        board.addArrow(note.best.slice(0, 2), note.best.slice(2, 4), 'best');
+      } else board.addArrow(mine.m.from, mine.m.to, 'best');
+      adv.innerHTML = '';
+      return;
+    }
   } else lm.hidden = true;
 
   // Conseils pour le joueur quand c'est à lui de jouer
-  const adv = $('#advice');
   const sideToMove = fen.split(' ')[1];
-  board.clearArrows();
   if (g.isOver && S.view === null) { adv.innerHTML = ''; return; }
   if (sideToMove !== g.playerColor) {
     adv.innerHTML = S.thinking ? '' : `<p class="adv-wait">${t('learn.waitTurn')}</p>`;
@@ -573,7 +607,110 @@ $('#advice').addEventListener('click', (e) => {
   feedback.tap();
   renderLearn();
 });
+$('#last-move').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-show]');
+  if (b) { feedback.tap(); navigate(Number(b.dataset.show)); }
+});
 $('#home-learn').addEventListener('change', (e) => setLearn(e.target.checked));
+
+/** SAN d'un coup UCI dans une position. */
+function sanOf(fen, uci) {
+  try { return new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san; } catch { return uci; }
+}
+
+// ---------------------------------------------------------------- Retour sur les coups (Stockfish en arrière-plan)
+const evals = new Map(); // position → Promise<{ move, cp, mate, pv } | null>
+function evalPos(fen) {
+  const key = fen.split(' ').slice(0, 4).join(' ');
+  if (evals.has(key)) return evals.get(key);
+  const c = new Chess(fen);
+  let p;
+  if (c.isCheckmate()) p = Promise.resolve({ move: null, cp: null, mate: 0, pv: [] });
+  else if (c.isStalemate() || c.isInsufficientMaterial()) p = Promise.resolve({ move: null, cp: 0, mate: null, pv: [] });
+  else {
+    p = analyst.analyse(fen, { movetime: ANALYSIS_MS }).then((ls) => {
+      const l = ls && ls[0];
+      return l && l.move ? { move: l.move, cp: l.cp, mate: l.mate, pv: l.pv.slice(0, 8) } : null;
+    }, () => null);
+    p.then((r) => { if (!r) evals.delete(key); });
+  }
+  evals.set(key, p);
+  if (evals.size > 300) evals.delete(evals.keys().next().value);
+  return p;
+}
+
+const reviewing = new Set(); // « idPartie:demiCoup » en cours d'analyse
+const isReviewing = (g, i) => reviewing.has(`${g.id}:${i}`);
+const reviewPending = (g) => [...reviewing].some((k) => k.startsWith(g.id + ':'));
+
+/** Analyse le coup n° i du joueur et range le verdict dans la partie. */
+async function reviewMove(g, i, m) {
+  const key = `${g.id}:${i}`;
+  if (g.notes[i] || reviewing.has(key)) return;
+  reviewing.add(key);
+  try {
+    await ensureOpenings().catch(() => {});
+    const [b, a] = await Promise.all([evalPos(m.before), evalPos(m.after)]);
+    const cur = g.history()[i];
+    if (b && a && cur && cur.lan === m.lan && cur.before === m.before) {
+      const isBook = !!lookup(m.after) && (i < 2 || !!lookup(m.before));
+      const n = annotate(m.before, m.lan, b, a, { isBook });
+      n.bestPv = n.bestPv.slice(0, 6); n.replyPv = n.replyPv.slice(0, 6);
+      n.loss = Math.round(n.loss * 10) / 10;
+      g.notes[i] = n;
+    }
+  } finally {
+    reviewing.delete(key);
+  }
+  if (S.game !== g) return;
+  if (!g.isOver) persist();
+  renderGame();
+  refreshResultReview(g);
+}
+
+/** Analyse les coups du joueur qui n'ont pas encore de verdict (partie reprise). */
+function reviewMissing(g) {
+  g.history().forEach((m, i) => { if (m.color === g.playerColor && !g.notes[i]) reviewMove(g, i, m); });
+}
+
+// ---------------------------------------------------------------- Indice progressif
+// 1er appui : la pièce à jouer ; 2e : la flèche du coup ; 3e : pourquoi.
+const HS = { fen: null, level: 0, move: null, loading: false };
+function hintState() {
+  const g = S.game;
+  return g && S.view === null && g.isPlayerTurn && HS.fen === g.fen && HS.level > 0 && HS.move ? HS : null;
+}
+async function hint() {
+  const g = S.game;
+  if (!g || !g.isPlayerTurn || S.view !== null || S.thinking || HS.loading) return;
+  const fen = g.fen;
+  if (HS.fen !== fen) Object.assign(HS, { fen, level: 0, move: null });
+  if (HS.level >= 3) { toast(t('hint.max')); return; }
+  feedback.tap();
+  if (!HS.move) {
+    HS.loading = true;
+    renderStatus();
+    const r = await evalPos(fen);
+    HS.loading = false;
+    if (S.game !== g || g.fen !== fen) return;
+    if (!r?.move) { toast(t('hint.none')); renderStatus(); return; }
+    HS.move = r.move;
+  }
+  if (HS.level === 0) { g.hints++; persist(); }
+  HS.level++;
+  syncBoard();
+  renderGame();
+}
+function hintText() {
+  if (HS.loading) return t('hint.thinking');
+  const fen = S.game.fen, mv = HS.move;
+  const piece = new Chess(fen).get(mv.slice(0, 2));
+  if (HS.level === 1) return t('hint.piece', { piece: { $t: `piece.${piece?.type || 'p'}` }, sq: mv.slice(0, 2) });
+  const san = { $san: sanOf(fen, mv) };
+  if (HS.level === 2) return t('hint.move', { move: san });
+  const rs = explainMove(fen, mv).filter((r) => r.tone !== 'warn').slice(0, 2);
+  return t('hint.why', { move: san, why: rs.map((r) => t(`why.${r.k}`, r.p)).join(' ') || t('why.flexible') });
+}
 
 function openOpeningSheet() {
   const { h, fens } = viewed();
@@ -645,6 +782,7 @@ function openResult() {
         <div class="tile"><span class="tile-v">${stats.won}/${stats.played}</span><span class="tile-l">${t('result.wins', { level: t(`level.${g.level}.name`) })}</span></div>
         <div class="tile"><span class="tile-v">${stats.streak}</span><span class="tile-l">${t('result.streak')}</span></div>
       </div>
+      <div class="review-sum" id="review-sum">${reviewSumHtml(g)}</div>
       <div class="sheet-actions">
         <button class="btn btn-primary btn-wide" data-sheet="again">${icon('restart')} <span>${t('result.again')}</span></button>
         <div class="sheet-actions row">
@@ -655,14 +793,46 @@ function openResult() {
         <button class="btn btn-ghost btn-wide" data-sheet="home">${icon('home')} <span>${t('result.changeLevel')}</span></button>
       </div>
     </div>`, {
-    onAction: (a) => {
+    onAction: (a, b) => {
       if (a === 'again') newGame({ level: g.level, colorChoice: g.colorChoice });
       if (a === 'undo') undo();
       if (a === 'review') closeSheet(true);
+      if (a === 'key') {
+        closeSheet(true);
+        if (!learnOn()) setLearn(true);
+        navigate(Number(b.dataset.ply));
+      }
       if (a === 'pgn') copyPgn();
       if (a === 'home') show('home');
     },
   });
+}
+
+/** Bilan de la partie : précision, nombre d'erreurs, moments clés. */
+function reviewSumHtml(g) {
+  const h = g.history();
+  const notes = h.map((m, i) => (m.color === g.playerColor ? g.notes[i] || null : null));
+  const pending = reviewPending(g);
+  if (!notes.some(Boolean)) return pending ? `<p class="muted small">${t('review.analysing')}</p>` : '';
+  const s = summary(notes);
+  const counts = ['blunder', 'mistake', 'inaccuracy'].filter((c) => s.counts[c])
+    .map((c) => `<span class="tag tag-${c}">${SYMBOL[c]} ${t(`review.class.${c}`)} · ${s.counts[c]}</span>`);
+  const good = s.counts.best + s.counts.excellent;
+  if (good) counts.unshift(`<span class="tag tag-best">${t('review.class.best')} / ${t('review.class.excellent')} · ${good}</span>`);
+  const key = s.key.map(({ n, i }) => {
+    const m = h[i];
+    const num = `${Math.floor(i / 2) + 1}.${m.color === 'b' ? '..' : ''}`;
+    const w = n.why[0];
+    return `<button class="key-mv" data-sheet="key" data-ply="${i}"><b>${num} ${esc(sanL(m.san))}${SYMBOL[n.cls]}</b><span class="key-why">${w ? esc(t(`why.${w.k}`, w.p)) : ''}</span>${icon('eye')}</button>`;
+  }).join('');
+  return `<h3>${t('review.title')}</h3>
+    <div class="counts"><span class="tag tag-good">${t('review.accuracy')} ${Math.round(s.accuracy)} %</span>${counts.join('')}${g.hints ? `<span class="tag tag-free">${t('review.hints', { count: g.hints })}</span>` : ''}</div>
+    ${key ? `<h3>${t('review.key')}</h3>${key}<p class="muted small">${t('review.keyHelp')}</p>` : `<p class="muted small">${t('review.noKey')}</p>`}
+    ${pending ? `<p class="muted small">${t('review.analysing')}</p>` : ''}`;
+}
+function refreshResultReview(g) {
+  const el = $('#review-sum');
+  if (el && S.game === g && g.isOver) el.innerHTML = reviewSumHtml(g);
 }
 
 function openGameMenu() {
@@ -672,6 +842,7 @@ function openGameMenu() {
     ${sheetHead(t('menu.title'))}
     <button class="menu-item" data-sheet="new">${icon('restart')} ${t('menu.newGame')}</button>
     <button class="menu-item" data-sheet="home">${icon('home')} ${t('menu.changeLevel')}</button>
+    <button class="menu-item" data-sheet="flip">${icon('flip')} ${t('tool.flip')}</button>
     <button class="menu-item" data-sheet="pgn">${icon('copy')} ${t('menu.copyPgn')}</button>
     <button class="menu-item" data-sheet="stats">${icon('chart')} ${t('stats.title')}</button>
     ${over ? `<button class="menu-item" data-sheet="result">${icon('trophy')} ${t('menu.showResult')}</button>`
@@ -685,6 +856,7 @@ function openGameMenu() {
       }
       if (a === 'home') show('home');
       if (a === 'pgn') { copyPgn(); closeSheet(); }
+      if (a === 'flip') { closeSheet(); flip(); }
       if (a === 'stats') openStats(g.level);
       if (a === 'result') openResult();
       if (a === 'resign') {
@@ -813,6 +985,7 @@ document.addEventListener('click', (e) => {
     'game-menu': openGameMenu,
     undo,
     flip,
+    hint,
     'nav-prev': () => navigate('prev'),
     'nav-next': () => navigate('next'),
     'nav-last': () => navigate('last'),
@@ -834,6 +1007,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowDown' || e.key === 'End') { e.preventDefault(); navigate('last'); }
   else if (k === 'u') undo();
   else if (k === 'f') flip();
+  else if (k === 'h') hint();
   else if (k === 'n') openGameMenu();
   else if (k === 'l') setLearn(!learnOn());
 });
@@ -858,6 +1032,7 @@ function syncLangPicker() {
 
 async function init() {
   await initI18n();
+  setSanFormatter(sanL);
   onLanguageChange(onLangChanged);
   syncLangPicker();
   $('#lang-select').addEventListener('change', (e) => setLanguage(e.target.value, { persist: true }));
@@ -880,6 +1055,7 @@ async function init() {
   lichess.completeLogin().then((ok) => { if (ok === true) toast(t('lichess.connectedToast')); else if (ok === false) toast(t('lichess.failed')); });
   // Le moteur se charge en arrière-plan dès l'accueil : la première partie démarre sans attente.
   setTimeout(warmEngine, 300);
+  setTimeout(() => analyst.start().catch(() => {}), 1200);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
@@ -888,4 +1064,4 @@ async function init() {
 init();
 
 // Exposé pour les tests automatisés (QA navigateur).
-window.__chess = { S, engine, get board() { return board; }, Game, startGame, newGame, navigate, undo, move: onPlayerMove };
+window.__chess = { S, engine, analyst, get board() { return board; }, Game, startGame, newGame, navigate, undo, hint, move: onPlayerMove, evalPos, openResult };

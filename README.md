@@ -30,12 +30,24 @@ Activé par défaut ; bouton **Apprendre** (ou touche L) pendant la partie, ou i
 - **Statistiques Lichess (facultatif)** : dans Réglages → Lichess → Se connecter. Les conseils montrent alors les coups réellement joués sur Lichess (1400 à 2200 Elo) et leurs résultats. Lichess exige un compte gratuit pour son explorateur ; sans connexion ou sans réseau, l'appli utilise sa base locale.
 - Notation en français (R, D, T, F, C) quand l'appli est en français.
 
+## Retour sur tes coups (étape 3)
+
+Un second Stockfish, à pleine force, analyse chaque coup en arrière-plan (environ 0,7 s par position) sans ralentir l'adversaire.
+
+- **Verdict de chaque coup** (mode Apprendre) : théorie, meilleur coup, excellent, bon, imprécision (?!), erreur (?) ou gaffe (??). La méthode est celle de Lichess : l'évaluation devient des chances de gain, et la perte de chances décide du verdict (10 % imprécision, 20 % erreur, 30 % gaffe).
+- **Pourquoi c'est une erreur** : pièce laissée en prise, matériel perdu après la réponse adverse, mat permis ou raté, et ce qu'apportait le meilleur coup.
+- **Voir** : revient sur la position d'avant, avec ton coup en flèche rouge et le meilleur en flèche verte. En revue (← →), chaque coup du joueur s'affiche ainsi.
+- **Indice progressif** (bouton Indice ou touche H) : 1er appui, la pièce à jouer ; 2e, la flèche du coup ; 3e, pourquoi ce coup.
+- **Bilan de fin de partie** : précision (formule Lichess), nombre d'imprécisions, d'erreurs et de gaffes, indices utilisés, et les 3 moments clés à revoir d'un toucher.
+- Le bouton Retourner passe dans le menu de la partie (touche F toujours active).
+
 ### Raccourcis clavier
 | Touche | Action |
 |---|---|
 | ← / → | Coup précédent / suivant |
 | ↑ / ↓ | Début / fin de la partie |
 | U ou Ctrl+Z | Annuler |
+| H | Indice (appuyer encore pour en savoir plus) |
 | F | Retourner l'échiquier |
 | L | Mode Apprendre |
 | N | Menu de la partie |
@@ -80,8 +92,9 @@ src/
   learn/openings.js     Reconnaissance des ouvertures, coups de théorie, fiches
   learn/explain.js      Pourquoi un coup : principes d'ouverture et mises en garde
   learn/lichess.js      Connexion Lichess (OAuth PKCE) et explorateur d'ouvertures
+  learn/review.js       Verdict des coups (chances de gain), explications, précision, bilan
   engine/levels.js      Niveaux → réglages UCI (Elo limité, Skill Level, profondeur)
-  engine/stockfish.js   Pilote UCI du moteur dans un Web Worker
+  engine/stockfish.js   Pilote UCI du moteur dans un Web Worker (jeu et analyse)
   game/game.js          Modèle de partie : coups, annulation, fin de partie, PGN, sauvegarde
   ui/board.js           Échiquier : saisie, promotion, surlignages
   ui/*.js               Icônes, sons et vibrations, stockage local
@@ -97,7 +110,7 @@ tools/openings.mjs      Régénère data/openings.json depuis lichess-org/chess-
 
 1. ✅ Version jouable contre l'ordinateur.
 2. ✅ Ouvertures : reconnaissance (codes ECO), idées et plans, coups recommandés expliqués, statistiques Lichess.
-3. Retour sur les coups : bon coup, imprécision, erreur, gaffe, avec explication et meilleur coup ; indices progressifs.
+3. ✅ Retour sur les coups : bon coup, imprécision, erreur, gaffe, avec explication et meilleur coup ; indices progressifs ; bilan de partie.
 4. Motifs tactiques : fourchette, clouage, enfilade, attaque à la découverte.
 5. Fiches de cours et exercices.
 

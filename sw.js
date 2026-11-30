@@ -1,6 +1,6 @@
 // Service worker : l'application fonctionne entièrement hors ligne (moteur Stockfish compris).
 // La liste ASSETS est vérifiée par test/assets.test.js : tout fichier de src/ et vendor/ chargé par l'appli doit y figurer.
-const VERSION = 'chess-v0.2.0';
+const VERSION = 'chess-v0.3.0';
 const ASSETS = [
   './',
   'icons/icon-180.png',
@@ -14,6 +14,7 @@ const ASSETS = [
   'data/openings-guide.json',
   'src/learn/explain.js',
   'src/learn/lichess.js',
+  'src/learn/review.js',
   'src/learn/openings.js',
   'locales/index.json',
   'manifest.fr.webmanifest',
