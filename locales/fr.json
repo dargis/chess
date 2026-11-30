@@ -365,5 +365,49 @@
       "step1": "{slider} vise {targets}, mais ta propre pièce en {sq} bloque la ligne.",
       "step2": "{move} : la pièce s’écarte avec sa propre menace, et {slider} attaque {targets} en même temps."
     }
+  },
+  "train": {
+    "title": "Entraînement tactique",
+    "text": "Leçons et exercices : fourchette, clouage, enfilade, découverte.",
+    "sub": "Leçons et exercices",
+    "intro": "Chaque motif a sa leçon (un exemple expliqué en 3 temps) et 40 exercices tirés de vraies parties Lichess, du plus facile au plus difficile. Réussis-les sans aide pour gagner des étoiles.",
+    "progress": "{solved} sur {total} réussis sans aide",
+    "lesson": "Leçon",
+    "exercises": "Exercices",
+    "go": "S’entraîner",
+    "example": "Voir un exemple expliqué",
+    "source": "Exercices : base de problèmes de Lichess (domaine public). En ligne, Lichess en fournit d’autres quand tu as tout réussi."
+  },
+  "puzzle": {
+    "aria": "Exercice",
+    "retry": "Recommencer",
+    "solution": "Solution",
+    "next": "Suivant",
+    "sub": "Difficulté {rating} · tu joues les {color}",
+    "lessonSub": "Leçon · exemple expliqué",
+    "watch": "Regarde le coup adverse…",
+    "yourMove": "À toi, avec les {color} : trouve le meilleur coup.",
+    "wrong": "Pas tout à fait. Réessaie !",
+    "good": "Bien vu ! Continue.",
+    "solved": "Bravo, exercice réussi sans aide !",
+    "solvedHelp": "Résolu avec de l’aide. Réessaie-le plus tard sans indice.",
+    "lessonDone": "Fin de l’exemple. À toi de jouer avec les exercices !",
+    "none": "Aucun exercice disponible pour le moment.",
+    "online": "Problème Lichess",
+    "allDone": "Tous réussis : exercice au hasard",
+    "lichessLink": "Voir sur Lichess",
+    "genericStep2": "{move} : c’est le coup qui lance le motif.",
+    "advantage": "Tu prends un net avantage.",
+    "back": "Retour aux motifs",
+    "mistakes": {
+      "one": "{count} erreur",
+      "other": "{count} erreurs"
+    }
+  },
+  "lesson": {
+    "fork": "Avant chaque coup, demande-toi : quelles pièces adverses ne sont pas protégées ? Deux cibles non protégées à distance de cavalier l’une de l’autre, c’est souvent une fourchette qui attend.",
+    "pin": "Une pièce clouée est une mauvaise défenseuse : elle ne protège plus rien. Ajoute des attaquants sur elle, ou pousse un pion pour la prendre.",
+    "skewer": "Les échecs sur une ligne ouverte sont dangereux quand le roi a une pièce derrière lui. Pense aux tours sur la 7e rangée et aux fous sur les grandes diagonales.",
+    "discovery": "L’échec à la découverte est l’arme la plus forte : la pièce qui bouge peut aller n’importe où, même se faire prendre, puisque l’adversaire doit parer l’échec."
   }
 }

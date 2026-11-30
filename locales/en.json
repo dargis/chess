@@ -365,5 +365,49 @@
       "step1": "{slider} is aiming at {targets}, but your own piece on {sq} blocks the line.",
       "step2": "{move}: the piece steps away with its own threat, and {slider} attacks {targets} at the same time."
     }
+  },
+  "train": {
+    "title": "Tactics training",
+    "text": "Lessons and exercises: fork, pin, skewer, discovered attack.",
+    "sub": "Lessons and exercises",
+    "intro": "Each motif has its lesson (an example explained in 3 steps) and 40 exercises from real Lichess games, from easiest to hardest. Solve them without help to earn stars.",
+    "progress": "{solved} of {total} solved without help",
+    "lesson": "Lesson",
+    "exercises": "Exercises",
+    "go": "Train",
+    "example": "See an explained example",
+    "source": "Exercises: Lichess puzzle database (public domain). Online, Lichess provides more once you have solved them all."
+  },
+  "puzzle": {
+    "aria": "Exercise",
+    "retry": "Retry",
+    "solution": "Solution",
+    "next": "Next",
+    "sub": "Difficulty {rating} · you play {color}",
+    "lessonSub": "Lesson · explained example",
+    "watch": "Watch the opponent’s move…",
+    "yourMove": "Your turn with {color}: find the best move.",
+    "wrong": "Not quite. Try again!",
+    "good": "Good! Keep going.",
+    "solved": "Well done, solved without help!",
+    "solvedHelp": "Solved with help. Try it again later without hints.",
+    "lessonDone": "End of the example. Now try the exercises!",
+    "none": "No exercise available right now.",
+    "online": "Lichess puzzle",
+    "allDone": "All solved: random exercise",
+    "lichessLink": "View on Lichess",
+    "genericStep2": "{move}: this is the move that starts the motif.",
+    "advantage": "You get a clear advantage.",
+    "back": "Back to motifs",
+    "mistakes": {
+      "one": "{count} mistake",
+      "other": "{count} mistakes"
+    }
+  },
+  "lesson": {
+    "fork": "Before every move, ask: which enemy pieces are undefended? Two undefended targets a knight’s jump apart are often a fork waiting to happen.",
+    "pin": "A pinned piece is a poor defender: it no longer protects anything. Pile up attackers on it, or push a pawn to win it.",
+    "skewer": "Checks along an open line are dangerous when the king has a piece behind it. Think of rooks on the 7th rank and bishops on long diagonals.",
+    "discovery": "Discovered check is the strongest weapon: the moving piece can go anywhere, even get captured, because the opponent must answer the check."
   }
 }

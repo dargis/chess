@@ -105,3 +105,32 @@ export async function explorer(fen) {
     return res;
   } catch { return null; } finally { clearTimeout(timer); }
 }
+
+/**
+ * Problème Lichess par thème (fork, pin, skewer, discoveredAttack). Connexion facultative :
+ * connecté, Lichess évite les problèmes déjà vus. Renvoie { id, fen, moves, rating } ou null.
+ * La partie fournie s'arrête à la position du problème : son dernier coup est le coup adverse
+ * qui ouvre l'exercice, puis viennent les coups de la solution.
+ */
+export async function puzzle(angle, { Chess }) {
+  const token = store.load('lichessToken');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS + 2000);
+  try {
+    const r = await fetch(`${LICHESS}/api/puzzle/next?angle=${encodeURIComponent(angle)}`, {
+      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, signal: ctl.signal,
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const c = new Chess();
+    c.loadPgn(d.game.pgn);
+    const last = c.undo();
+    if (!last) return null;
+    const fen = c.fen();
+    const moves = [last.lan, ...d.puzzle.solution];
+    // Vérifie que toute la solution est jouable.
+    const v = new Chess(fen);
+    for (const u of moves) v.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+    return { id: d.puzzle.id, fen, moves, rating: d.puzzle.rating, online: true };
+  } catch { return null; } finally { clearTimeout(timer); }
+}
