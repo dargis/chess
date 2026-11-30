@@ -1,6 +1,6 @@
 {
   "name": "Échecs",
-  "short_name": "Échecs",
+  "short_name": "Chess",
   "description": "Jouez aux échecs contre l'ordinateur et apprenez en jouant.",
   "lang": "fr",
   "start_url": "./",
