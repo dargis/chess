@@ -409,5 +409,11 @@
     "pin": "Une pièce clouée est une mauvaise défenseuse : elle ne protège plus rien. Ajoute des attaquants sur elle, ou pousse un pion pour la prendre.",
     "skewer": "Les échecs sur une ligne ouverte sont dangereux quand le roi a une pièce derrière lui. Pense aux tours sur la 7e rangée et aux fous sur les grandes diagonales.",
     "discovery": "L’échec à la découverte est l’arme la plus forte : la pièce qui bouge peut aller n’importe où, même se faire prendre, puisque l’adversaire doit parer l’échec."
+  },
+  "install": {
+    "title": "Installe l’application",
+    "ios": "Sur iPhone, dans Safari : touche Partager {share}, puis « Sur l’écran d’accueil ». Laisse « Ouvrir comme app web » activé. Elle s’ouvrira en plein écran et marchera hors ligne.",
+    "other": "Installe-la pour l’ouvrir en plein écran, comme une vraie application, même hors ligne.",
+    "button": "Installer"
   }
 }

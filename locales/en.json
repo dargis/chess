@@ -409,5 +409,11 @@
     "pin": "A pinned piece is a poor defender: it no longer protects anything. Pile up attackers on it, or push a pawn to win it.",
     "skewer": "Checks along an open line are dangerous when the king has a piece behind it. Think of rooks on the 7th rank and bishops on long diagonals.",
     "discovery": "Discovered check is the strongest weapon: the moving piece can go anywhere, even get captured, because the opponent must answer the check."
+  },
+  "install": {
+    "title": "Install the app",
+    "ios": "On iPhone, in Safari: tap Share {share}, then “Add to Home Screen”. Keep “Open as Web App” on. It will open full screen and work offline.",
+    "other": "Install it to open full screen, like a real app, even offline.",
+    "button": "Install"
   }
 }

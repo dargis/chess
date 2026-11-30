@@ -14,7 +14,7 @@ import * as lichess from './learn/lichess.js';
 import { annotate, summary, SYMBOL } from './learn/review.js';
 import { MOTIFS, findTactic, pvSan, detectMotif, pvGain } from './learn/tactics.js';
 
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.5.1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
@@ -1401,6 +1401,8 @@ document.addEventListener('click', (e) => {
     learn: () => setLearn(!learnOn()),
     'opening-sheet': openOpeningSheet,
     train: openTrain,
+    install,
+    'install-dismiss': () => { store.save('installDismissed', true); renderInstall(); },
     'pz-retry': () => PZ.p && startPuzzle(PZ.motif, { puzzle: PZ.p, lesson: PZ.lesson }),
     'pz-hint': pzHint,
     'pz-solution': pzSolution,
@@ -1429,9 +1431,34 @@ document.addEventListener('keydown', (e) => {
 // Pause automatique : rien à faire (pas de pendule), mais on sauvegarde en quittant.
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 
+// ---------------------------------------------------------------- Installer l'application
+// iPhone : Safari n'a pas de bouton « Installer » ; on explique Partager → Sur l'écran d'accueil.
+// Android et PC (Chrome, Edge) : le navigateur propose l'installation, on la déclenche d'un bouton.
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; renderInstall(); });
+window.addEventListener('appinstalled', () => { installEvent = null; renderInstall(); });
+function renderInstall() {
+  const card = $('#install-card');
+  const show = !isStandalone() && !store.load('installDismissed') && (isIOS() || !!installEvent);
+  card.hidden = !show;
+  if (!show) return;
+  $('#install-text').innerHTML = isIOS() ? t('install.ios', { share: '§' }).replace('§', icon('iosShare')) : t('install.other');
+  $('#install-btn').hidden = !installEvent;
+}
+async function install() {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice.catch(() => null);
+  installEvent = null;
+  renderInstall();
+}
+
 // ---------------------------------------------------------------- Langue et démarrage
 function onLangChanged() {
   syncLangPicker();
+  renderInstall();
   buildLevels();
   renderHome();
   if (S.game) renderGame();
@@ -1472,6 +1499,7 @@ async function init() {
   S.game = Game.fromJSON(store.load('current'));
   show('home');
   if (learnOn()) ensureOpenings();
+  renderInstall();
   // Retour de la connexion Lichess (OAuth) : ?code=…
   lichess.completeLogin().then((ok) => { if (ok === true) toast(t('lichess.connectedToast')); else if (ok === false) toast(t('lichess.failed')); });
   // Le moteur se charge en arrière-plan dès l'accueil : la première partie démarre sans attente.

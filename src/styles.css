@@ -572,3 +572,9 @@ textarea { width: 100%; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas,
 .pz-result { display: flex; flex-direction: column; gap: 8px; }
 .pz-result .btn { min-height: 42px; }
 .status.good { color: var(--good); }
+
+/* Installer l'application */
+.card-install { flex-direction: row; align-items: flex-start; gap: 14px; padding-right: 48px; }
+.card-install .install-close { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; }
+.card-install .card-meta svg { width: 16px; height: 16px; vertical-align: -3px; color: var(--accent); }
+.install-btn { align-self: flex-start; margin-top: 8px; min-height: 38px; padding: 6px 14px; font-size: 14px; }
