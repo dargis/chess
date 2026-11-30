@@ -72,3 +72,20 @@ test('retour sur les coups : motif permis et motif raté', () => {
   const fork = annotate('r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', 'e1d2', { move: 'b5c7', cp: 520, mate: null }, { move: 'a8a2', cp: -20, mate: null });
   assert.ok(fork.why.some((w) => w.k === 'missedMotif' && w.p.motif.$t === 'motif.fork.name'));
 });
+
+test('exercices embarqués : 4 motifs, coups légaux, difficulté croissante', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { Chess } = await import('../vendor/chess.js/chess.js');
+  const data = JSON.parse(readFileSync(new URL('../data/puzzles.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(data), MOTIFS);
+  for (const k of MOTIFS) {
+    assert.ok(data[k].length >= 30, k);
+    let prev = 0;
+    for (const [id, fen, moves, rating] of data[k]) {
+      assert.ok(id && rating >= prev, `${k} ${id}`);
+      prev = rating;
+      const c = new Chess(fen);
+      for (const u of moves.split(' ')) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+    }
+  }
+});

@@ -54,6 +54,8 @@ test('chaque clé utilisée par l’interface existe', () => {
   for (const k of ['p', 'n', 'b', 'r', 'q', 'k']) keys.add(`piece.${k}`);
   for (const k of ['fork', 'pin', 'skewer', 'discovery']) for (const f of ['name', 'idea', 'spot', 'find', 'step1', 'step2']) keys.add(`motif.${k}.${f}`);
   keys.add('motif.pin.step2Abs');
+  for (const k of ['fork', 'pin', 'skewer', 'discovery']) keys.add(`lesson.${k}`);
+  for (const k of ['online', 'allDone']) keys.add(`puzzle.${k}`);
   for (const k of ['book', 'leftBook', 'free']) keys.add(`learn.status.${k}`);
   for (const r of ['checkmate', 'stalemate', 'material', 'repetition', 'fifty', 'resign']) keys.add(`reason.${r}`).add(`reason.${r}Long`);
   for (const code of CODES) {
