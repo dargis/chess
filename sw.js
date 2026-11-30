@@ -63,7 +63,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request).then((res) => {
-      if (res.ok) {
+      // Pas d'URL avec paramètres en cache : le retour de Lichess (?code=…&state=…) ne doit pas y rester.
+      if (res.ok && !new URL(e.request.url).search) {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(e.request, copy));
       }
