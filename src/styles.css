@@ -381,6 +381,7 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .cm-chessboard .markers .marker.mk-legal { fill: #1b2036; opacity: .28; }
 .cm-chessboard .markers .marker.mk-capture { stroke: #1b2036; stroke-width: 3.5px; fill: none; opacity: .3; }
 .cm-chessboard .markers .marker.mk-check { fill: #e5484d; stroke: #e5484d; opacity: .55; }
+.cm-chessboard .markers .marker.mk-hint { stroke: #1e9e6a; stroke-width: 5px; fill: none; opacity: .9; }
 [data-theme="contrast"] .cm-chessboard .markers .marker.mk-legal { fill: #0050b0; opacity: .7; }
 
 /* Pastilles du thème d'échiquier dans les réglages */
@@ -462,6 +463,8 @@ textarea { width: 100%; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas,
 .cm-chessboard .arrow-best .arrow-head { fill: #1e9e6a; } .cm-chessboard .arrow-best .arrow-line { stroke: #1e9e6a; opacity: .75; stroke-linecap: round; }
 .cm-chessboard .arrow-alt .arrow-head { fill: #4a63f0; } .cm-chessboard .arrow-alt .arrow-line { stroke: #4a63f0; opacity: .55; stroke-linecap: round; }
 .cm-chessboard .arrow-best, .cm-chessboard .arrow-alt { opacity: .85; }
+.cm-chessboard .arrow-played .arrow-head { fill: #e5484d; } .cm-chessboard .arrow-played .arrow-line { stroke: #e5484d; opacity: .7; stroke-linecap: round; }
+.cm-chessboard .arrow-hint .arrow-head { fill: #1e9e6a; } .cm-chessboard .arrow-hint .arrow-line { stroke: #1e9e6a; opacity: .85; stroke-linecap: round; }
 .cm-chessboard .arrow-pick .arrow-head { fill: #1e9e6a; } .cm-chessboard .arrow-pick .arrow-line { stroke: #1e9e6a; opacity: .9; stroke-linecap: round; }
 /* Fiche d'ouverture */
 .op-full { margin: 0 0 4px; font-size: 13px; color: var(--ink2); }
@@ -484,3 +487,31 @@ textarea { width: 100%; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas,
   .learn { overflow-y: auto; min-height: 0; flex: 0 1 auto; }
   .moves { flex: 0 0 auto; height: auto; min-height: 90px; max-height: 22dvh; }
 }
+
+/* Retour sur les coups (étape 3) */
+.tag-best, .tag-excellent { background: var(--good-soft); color: var(--good); }
+.tag-good { background: var(--bg2); color: var(--ink2); }
+.tag-inaccuracy { background: var(--hint); color: var(--warn); }
+[data-theme="light"] .tag-inaccuracy { color: #9a5b00; }
+.tag-mistake { background: var(--err-soft); color: #d9711c; }
+.tag-blunder { background: var(--err-soft); color: var(--err); }
+.tag-pending { background: var(--bg2); color: var(--ink3); text-transform: none; letter-spacing: 0; }
+.lm-loss { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.lm-show { margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--accent); padding: 3px 8px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; }
+.lm-show:hover { background: var(--bg2); }
+.lm-show svg { width: 15px; height: 15px; }
+.mv .sym { font-size: 12px; margin-left: 1px; font-weight: 800; }
+.mv .sym-inaccuracy { color: var(--warn); }
+.mv .sym-mistake { color: #d9711c; }
+.mv .sym-blunder { color: var(--err); }
+.mv.cur .sym { color: inherit; }
+.status.hint { color: var(--good); font-weight: 650; }
+.tool-hint:not([data-level="0"]) svg { color: var(--good); }
+.review-sum { margin-top: 14px; text-align: left; }
+.review-sum h3 { font-size: 13px; color: var(--ink3); text-transform: uppercase; letter-spacing: .05em; margin: 0 0 8px; }
+.counts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.counts .tag { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.key-mv { display: flex; width: 100%; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; border-radius: 12px; background: var(--bg2); margin-top: 6px; font-size: 13.5px; }
+.key-mv:hover { filter: brightness(1.05); }
+.key-mv b { white-space: nowrap; }
+.key-mv .key-why { color: var(--ink2); font-size: 12.5px; flex: 1; }

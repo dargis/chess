@@ -11,13 +11,15 @@ export class Game {
    * @param {'w'|'b'} o.playerColor couleur du joueur
    * @param {string[]} [o.moves] coups joués, en notation UCI (e2e4, e7e8q)
    */
-  constructor({ level = 'medium', playerColor = 'w', moves = [], resigned = false, colorChoice = null, startedAt = Date.now(), id = null } = {}) {
+  constructor({ level = 'medium', playerColor = 'w', moves = [], resigned = false, colorChoice = null, startedAt = Date.now(), id = null, notes = {}, hints = 0 } = {}) {
     this.level = level;
     this.playerColor = playerColor;
     this.colorChoice = colorChoice || playerColor; // 'w' | 'b' | 'random' (pour « rejouer »)
     this.startedAt = startedAt;
     this.id = id || `${startedAt.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     this.resigned = resigned;
+    this.notes = { ...notes }; // retour sur les coups du joueur, par indice de demi-coup
+    this.hints = hints;        // indices demandés pendant la partie
     this.chess = new Chess();
     for (const m of moves) {
       if (!this.move(m)) break;
@@ -67,6 +69,8 @@ export class Game {
       n++;
       if (last.color === this.playerColor) break;
     }
+    const len = this.chess.history().length;
+    for (const k of Object.keys(this.notes)) if (Number(k) >= len) delete this.notes[k];
     return n;
   }
   canUndo() {
@@ -147,7 +151,7 @@ export class Game {
   toJSON() {
     return {
       v: 1, id: this.id, level: this.level, playerColor: this.playerColor, colorChoice: this.colorChoice,
-      startedAt: this.startedAt, moves: this.uciMoves(), resigned: this.resigned,
+      startedAt: this.startedAt, moves: this.uciMoves(), resigned: this.resigned, notes: this.notes, hints: this.hints,
     };
   }
   static fromJSON(o) {

@@ -60,7 +60,7 @@
     "noMoves": "No moves yet.",
     "reviewing": "Move {n} of {total}",
     "backToGame": "Back to game",
-    "kbdHelp": "← → browse moves · U or Ctrl+Z undo · F flip · L learn · N menu"
+    "kbdHelp": "← → browse moves · U or Ctrl+Z undo · H hint · F flip · L learn · N menu"
   },
   "tool": {
     "undo": "Undo",
@@ -68,7 +68,8 @@
     "prev": "Previous",
     "next": "Next",
     "menu": "Menu",
-    "learn": "Learn"
+    "learn": "Learn",
+    "hint": "Hint"
   },
   "status": {
     "yourTurn": "Your move",
@@ -244,7 +245,14 @@
     "sameTwice": "Careful: moving the same piece twice delays development.",
     "knightRim": "Careful: a knight on the rim is dim.",
     "flexible": "A flexible move that keeps several plans open.",
-    "edgePawn": "Careful: an early edge-pawn move doesn't fight for the center."
+    "edgePawn": "Careful: an early edge-pawn move doesn't fight for the center.",
+    "allowsMate": "Allows mate in {n}.",
+    "hangs": "Leaves {piece} hanging: {move}.",
+    "loses": "Loses {piece} after {move}.",
+    "allowsReply": "Allows {move}.",
+    "better": "Better: {move}.",
+    "bestWins": "This move won {piece}.",
+    "missedMate": "There was mate in {n}."
   },
   "lichess": {
     "title": "Lichess statistics",
@@ -255,5 +263,38 @@
     "connectedToast": "Connected to Lichess",
     "failed": "Lichess connection failed",
     "disconnected": "Disconnected from Lichess"
+  },
+  "hint": {
+    "thinking": "Looking for a hint…",
+    "piece": "Hint: move {piece} ({sq}).",
+    "move": "Hint: {move}",
+    "why": "Hint: {move}. {why}",
+    "max": "That’s the whole hint: your move!",
+    "none": "No hint available right now."
+  },
+  "review": {
+    "class": {
+      "best": "Best move",
+      "excellent": "Excellent",
+      "good": "Good move",
+      "inaccuracy": "Inaccuracy",
+      "mistake": "Mistake",
+      "blunder": "Blunder",
+      "book": "Book"
+    },
+    "pending": "Analyzing…",
+    "show": "Show",
+    "played": "Here you played",
+    "lossTitle": "Winning chances lost",
+    "title": "Your game in review",
+    "accuracy": "Accuracy",
+    "key": "Key moments",
+    "noKey": "No serious mistakes. Well done!",
+    "analysing": "Analyzing the game…",
+    "hints": {
+      "one": "{count} hint used",
+      "other": "{count} hints used"
+    },
+    "keyHelp": "Tap a moment to see the position and the best move."
   }
 }

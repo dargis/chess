@@ -66,6 +66,44 @@ export class Engine {
   }
 
   /**
+   * Analyse à pleine force : évaluation et meilleures variantes (MultiPV).
+   * Les scores sont donnés du point de vue du camp qui a le trait.
+   * @returns {Promise<null | Array<{move:string, cp:number|null, mate:number|null, pv:string[], depth:number}>>}
+   */
+  analyse(fen, { multipv = 1, movetime = 700, depth = 18 } = {}) {
+    const gen = this.generation;
+    const job = this.queue.then(async () => {
+      if (gen !== this.generation) return null;
+      await this.start();
+      if (this.level !== 'analysis' || this.multipv !== multipv) {
+        this.send('setoption name UCI_LimitStrength value false');
+        this.send('setoption name Skill Level value 20');
+        this.send(`setoption name MultiPV value ${multipv}`);
+        this.level = 'analysis';
+        this.multipv = multipv;
+      }
+      this.send(`position fen ${fen}`);
+      this.searching = true;
+      const lines = new Map();
+      const onInfo = (l) => {
+        if (!l.startsWith('info') || !l.includes(' pv ')) return;
+        const info = parseInfo(l);
+        if (info) lines.set(info.multipv, info);
+      };
+      this.listeners.add(onInfo);
+      const done = this.waitFor((l) => l.startsWith('bestmove'));
+      this.send(`go depth ${depth} movetime ${movetime}`);
+      await done;
+      this.listeners.delete(onInfo);
+      this.searching = false;
+      if (gen !== this.generation) return null;
+      return [...lines.values()].sort((a, b) => a.multipv - b.multipv);
+    });
+    this.queue = job.catch(() => null);
+    return job;
+  }
+
+  /**
    * Meilleur coup pour une position, au niveau demandé.
    * @returns {Promise<string|null>} coup UCI (e2e4, e7e8q) ou null si annulé / aucun coup
    */
@@ -91,4 +129,25 @@ export class Engine {
     this.queue = job.catch(() => null);
     return job;
   }
+}
+
+/** Lit une ligne « info … » de Stockfish. */
+export function parseInfo(line) {
+  const t = line.split(/\s+/);
+  const at = (k) => t.indexOf(k);
+  const i = at('pv');
+  if (i < 0) return null;
+  const sc = at('score');
+  if (sc < 0) return null;
+  const kind = t[sc + 1], val = Number(t[sc + 2]);
+  if (t[sc + 3] === 'lowerbound' || t[sc + 3] === 'upperbound') return null;
+  const mp = at('multipv');
+  return {
+    multipv: mp >= 0 ? Number(t[mp + 1]) : 1,
+    depth: Number(t[at('depth') + 1]) || 0,
+    cp: kind === 'cp' ? val : null,
+    mate: kind === 'mate' ? val : null,
+    pv: t.slice(i + 1),
+    move: t[i + 1],
+  };
 }

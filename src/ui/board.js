@@ -18,6 +18,7 @@ export const MARK = {
   legal: { class: 'mk-legal', slice: 'markerDot' },
   capture: { class: 'mk-capture', slice: 'markerCircle' },
   check: { class: 'mk-check', slice: 'markerCircleFilled' },
+  hint: { class: 'mk-hint', slice: 'markerFrame' },
 };
 
 export class BoardView {
@@ -81,17 +82,19 @@ export class BoardView {
   }
 
   /** Surlignages persistants : dernier coup et roi en échec. */
-  setMarks({ lastMove = null, check = null } = {}) {
-    this.marks = { lastMove, check };
+  setMarks({ lastMove = null, check = null, hint = null } = {}) {
+    this.marks = { lastMove, check, hint };
     this.redrawMarks();
   }
   redrawMarks() {
     const b = this.board;
     b.removeMarkers(MARK.last);
     b.removeMarkers(MARK.check);
-    const { lastMove, check } = this.marks;
+    b.removeMarkers(MARK.hint);
+    const { lastMove, check, hint } = this.marks;
     if (lastMove) { b.addMarker(MARK.last, lastMove.from); b.addMarker(MARK.last, lastMove.to); }
     if (check) b.addMarker(MARK.check, check);
+    if (hint) b.addMarker(MARK.hint, hint);
   }
 
   clearHints() {
