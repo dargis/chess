@@ -6,11 +6,13 @@
 import * as store from '../ui/store.js';
 
 const LICHESS = 'https://lichess.org';
-const EXPLORER = 'https://explorer.lichess.ovh/lichess';
+const EXPLORER = 'https://explorer.lichess.org/lichess';
 const CLIENT_ID = 'dargis-chess-trainer';
 const TIMEOUT_MS = 4000;
+const PAUSE_429_MS = 60_000; // trop de requêtes : Lichess demande d'attendre une minute
 
 const cache = new Map();
+let pausedUntil = 0;
 
 function b64url(bytes) {
   return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -83,12 +85,15 @@ export async function explorer(fen) {
   const token = store.load('lichessToken');
   if (!token || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
   if (cache.has(fen)) return cache.get(fen);
+  if (Date.now() < pausedUntil) return null;
   const q = new URLSearchParams({ variant: 'standard', fen, speeds: 'blitz,rapid,classical', ratings: '1400,1600,1800,2000,2200', moves: '6', topGames: '0', recentGames: '0' });
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
     const r = await fetch(`${EXPLORER}?${q}`, { headers: { Authorization: `Bearer ${token}` }, signal: ctl.signal });
-    if (r.status === 401) { store.remove('lichessToken'); return null; }
+    if (store.load('lichessToken') !== token) return null; // déconnecté entre-temps
+    if (r.status === 401) { store.remove('lichessToken'); store.remove('lichessUser'); return null; }
+    if (r.status === 429) { pausedUntil = Date.now() + PAUSE_429_MS; return null; }
     if (!r.ok) return null;
     const d = await r.json();
     const res = {

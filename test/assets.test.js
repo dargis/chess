@@ -2,9 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { dirname, join, normalize } from 'node:path/posix';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../', import.meta.url));
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
 const list = sw.slice(sw.indexOf('const ASSETS'), sw.indexOf('];'));
 const ASSETS = new Set([...list.matchAll(/'([^']+)'/g)].map((m) => m[1]));
