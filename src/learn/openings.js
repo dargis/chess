@@ -7,12 +7,13 @@ import { Chess } from '../../vendor/chess.js/chess.js';
 
 let book = null;   // { epd: [eco, nom, poids] }
 let guide = null;  // { clé: { fr: fiche, en: fiche } }
+let stats = null;  // { epd: [parties, san, part ‰, blancs ‰, nulles ‰, …] }, voir tools/opening-stats.mjs
 
 const epd = (fen) => fen.split(' ').slice(0, 4).join(' ');
 
 /** Charge la base et les fiches (une fois). En test, on peut injecter les données. */
 export async function loadOpenings(inject = null) {
-  if (inject) { book = inject.book; guide = inject.guide; return; }
+  if (inject) { book = inject.book; guide = inject.guide; stats = inject.stats?.positions || null; return; }
   if (book) return;
   const get = async (p) => {
     const inline = globalThis.__CHESS_DATA__?.[p];
@@ -21,7 +22,8 @@ export async function loadOpenings(inject = null) {
     if (!r.ok) throw new Error(`${p}: ${r.status}`);
     return r.json();
   };
-  [book, guide] = await Promise.all([get('openings'), get('openings-guide')]);
+  // Les statistiques sont un complément : leur absence ne doit pas priver de la théorie.
+  [book, guide, stats] = await Promise.all([get('openings'), get('openings-guide'), get('opening-stats').then((d) => d.positions, () => null)]);
 }
 export const openingsReady = () => !!book;
 
@@ -43,6 +45,21 @@ export function identify(fens) {
     if (e) return { ...e, ply: i + 1, inBook: i === fens.length - 1 };
   }
   return null;
+}
+
+/**
+ * Statistiques Lichess embarquées pour une position (sans compte ni réseau), au format de lichess.explorer().
+ * @returns {null | {total:number, moves: Array<{san, games, white, draws, black}>}}
+ */
+export function bookStats(fen) {
+  const s = stats?.[epd(fen)];
+  if (!s) return null;
+  const moves = [];
+  for (let i = 1; i < s.length; i += 4) {
+    const games = s[0] * s[i + 1] / 1000, white = games * s[i + 2] / 1000, draws = games * s[i + 3] / 1000;
+    moves.push({ san: s[i], games, white, draws, black: Math.max(0, games - white - draws) });
+  }
+  return { total: s[0], moves };
 }
 
 /** Découpe « Famille: Variante, Sous-variante ». */

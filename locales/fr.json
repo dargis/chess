@@ -260,7 +260,7 @@
   },
   "lichess": {
     "title": "Statistiques Lichess",
-    "desc": "Ajoute aux conseils les coups réellement joués sur Lichess, avec les résultats. Nécessite un compte Lichess gratuit ; sans réseau, l'appli utilise sa propre base.",
+    "desc": "Les statistiques des ouvertures sont incluses, sans compte et hors ligne. Avec un compte Lichess gratuit (facultatif), elles sont à jour et couvrent aussi les positions moins courantes.",
     "connect": "Se connecter",
     "disconnect": "Déconnecter",
     "connectedAs": "Connecté à Lichess : {name}",
