@@ -72,6 +72,15 @@
           <input type="checkbox" class="switch" id="home-learn" data-i18n-aria="learn.toggle">
         </label>
 
+        <button class="card card-learn card-train" data-action="train">
+          <span class="card-icon" data-icon="bolt"></span>
+          <span class="card-text">
+            <span class="card-title" data-i18n="train.title"></span>
+            <span class="card-meta" id="train-meta" data-i18n="train.text"></span>
+          </span>
+          <span class="chev" data-icon="chevron"></span>
+        </button>
+
         <p class="home-foot" data-i18n="home.tip"></p>
       </div>
     </section>
@@ -143,6 +152,43 @@
             <button class="tool" data-action="game-menu"><span data-icon="more"></span><span data-i18n="tool.menu"></span></button>
           </div>
           <p class="kbd-help" data-i18n="game.kbdHelp"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ENTRAÎNEMENT : leçons et exercices ============ -->
+    <section class="screen screen-train" id="screen-train" aria-labelledby="train-title">
+      <header class="topbar topbar-game">
+        <button class="icon-btn" data-action="home" data-i18n-aria="common.home" data-icon="back"></button>
+        <div class="game-title"><span id="train-title" data-i18n="train.title"></span><span class="game-sub" data-i18n="train.sub"></span></div>
+        <div class="topbar-actions">
+          <button class="icon-btn" data-action="open-settings" data-i18n-aria="settings.title" data-icon="settings"></button>
+        </div>
+      </header>
+      <div class="train-body" id="train-list"></div>
+    </section>
+
+    <section class="screen screen-puzzle" id="screen-puzzle" data-i18n-aria="puzzle.aria">
+      <header class="topbar topbar-game">
+        <button class="icon-btn" data-action="train" data-i18n-aria="train.title" data-icon="back"></button>
+        <div class="game-title"><span id="pz-title"></span><span class="game-sub" id="pz-sub"></span></div>
+        <div class="topbar-actions">
+          <button class="icon-btn" data-action="open-settings" data-i18n-aria="settings.title" data-icon="settings"></button>
+        </div>
+      </header>
+      <div class="game-layout">
+        <div class="board-col">
+          <div class="board-wrap"><div class="board" id="pz-board"></div></div>
+        </div>
+        <div class="controls-col">
+          <div class="status" id="pz-status" aria-live="polite"></div>
+          <section class="learn" id="pz-panel"></section>
+          <div class="toolbar pz-toolbar">
+            <button class="tool" data-action="pz-retry" id="pz-retry"><span data-icon="restart"></span><span data-i18n="puzzle.retry"></span></button>
+            <button class="tool tool-hint" data-action="pz-hint" id="pz-hint" data-level="0"><span data-icon="bulb"></span><span data-i18n="tool.hint"></span></button>
+            <button class="tool" data-action="pz-solution" id="pz-solution"><span data-icon="eye"></span><span data-i18n="puzzle.solution"></span></button>
+            <button class="tool" data-action="pz-next" id="pz-next"><span data-icon="next"></span><span data-i18n="puzzle.next"></span></button>
+          </div>
         </div>
       </div>
     </section>

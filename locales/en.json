@@ -117,7 +117,9 @@
     "close": "Close",
     "tapAgain": "Tap again to confirm",
     "tapAgainNew": "Tap again: the current game will be lost",
-    "tapAgainResign": "Tap again to resign"
+    "tapAgainResign": "Tap again to resign",
+    "previous": "Previous",
+    "next": "Next"
   },
   "stats": {
     "title": "Statistics",
@@ -252,7 +254,9 @@
     "allowsReply": "Allows {move}.",
     "better": "Better: {move}.",
     "bestWins": "This move won {piece}.",
-    "missedMate": "There was mate in {n}."
+    "missedMate": "There was mate in {n}.",
+    "allowsMotif": "Allows {move}. Motif: {motif}.",
+    "missedMotif": "You missed a motif: {motif}."
   },
   "lichess": {
     "title": "Lichess statistics",
@@ -296,5 +300,114 @@
       "other": "{count} hints used"
     },
     "keyHelp": "Tap a moment to see the position and the best move."
+  },
+  "tactic": {
+    "available": "Tactic available: {motif}",
+    "find": "Find it",
+    "show": "Show me",
+    "step1": "Pattern",
+    "step2": "Reasoning",
+    "step3": "Outcome",
+    "check": "It’s also check: the opponent must deal with the king first.",
+    "conseq": "Likely line: {line}.",
+    "mate": "And it’s mate!",
+    "gain": {
+      "one": "You win {count} point of material.",
+      "other": "You win {count} points of material."
+    },
+    "play": "Play this move",
+    "hint1": "Hint: the targets",
+    "hint2": "Hint: the piece",
+    "hint3": "Show me",
+    "legendTarget": "targets",
+    "legendPiece": "key piece",
+    "legendMove": "the move",
+    "found": "Well done, you found the motif: {motif}!",
+    "missed": "Motif missed: {motif}. The feedback on your move explains why.",
+    "status": "tactic available ⚡"
+  },
+  "motif": {
+    "title": "Tactical motifs",
+    "mastery": "Mastery {n} of 3",
+    "spotLabel": "How to spot it:",
+    "intro": "These motifs come up in almost every game. When one is possible, Learn mode tells you: find it on your own to earn stars (1, 3 and 6 times).",
+    "stats": "Seen {seen} times · played with help {applied} times · found alone {found} times.",
+    "fork": {
+      "name": "Fork",
+      "idea": "One piece attacks two targets at once: the opponent can save only one.",
+      "spot": "Look for enemy pieces that are undefended or worth more than your attacker, especially the king and queen. Knights are the fork specialists.",
+      "find": "There’s a fork here: one of your pieces can attack two targets in one move. Find it and play it!",
+      "step1": "Look at {targets}: one of your pieces can attack them both at once.",
+      "step2": "{move}: {piece} attacks {targets} at the same time. The opponent can’t save everything."
+    },
+    "pin": {
+      "name": "Pin",
+      "idea": "An enemy piece can no longer move without exposing a more valuable piece behind it.",
+      "spot": "Look for two enemy pieces on the same rank, file or diagonal, the more valuable one behind (king, queen, rook). Then attack the pinned piece.",
+      "find": "There’s a pin here: two enemy pieces are lined up. Find the move that pins them!",
+      "step1": "{front} and {behind} are on the same line, the more valuable one behind.",
+      "step2": "{move} pins {front}: if it moves, {behind} can be taken. Attack it next, it can’t run.",
+      "step2Abs": "{move} pins {front} to the king: it isn’t even allowed to move. Attack it next."
+    },
+    "skewer": {
+      "name": "Skewer",
+      "idea": "Attack a valuable piece; when it steps aside, the piece hiding behind it falls. The reverse of a pin.",
+      "spot": "Look for the enemy king or queen lined up in front of another piece, on a line your rook, bishop or queen can take.",
+      "find": "There’s a skewer here: a valuable piece is lined up in front of another. Find the move!",
+      "step1": "{front} and {behind} are lined up, the more valuable one in front.",
+      "step2": "{move} attacks {front}. When it steps aside, {behind} can be taken."
+    },
+    "discovery": {
+      "name": "Discovered attack",
+      "idea": "By moving, one piece unmasks an attack by a long-range piece: two threats in one move.",
+      "spot": "Look for your bishops, rooks and queen blocked by your own piece in front of an enemy target. If the moving piece also threatens something, the opponent can’t parry everything.",
+      "find": "There’s a discovered attack here: one of your pieces is hiding another. Find the right move!",
+      "step1": "{slider} is aiming at {targets}, but your own piece on {sq} blocks the line.",
+      "step2": "{move}: the piece steps away with its own threat, and {slider} attacks {targets} at the same time."
+    }
+  },
+  "train": {
+    "title": "Tactics training",
+    "text": "Lessons and exercises: fork, pin, skewer, discovered attack.",
+    "sub": "Lessons and exercises",
+    "intro": "Each motif has its lesson (an example explained in 3 steps) and 40 exercises from real Lichess games, from easiest to hardest. Solve them without help to earn stars.",
+    "progress": "{solved} of {total} solved without help",
+    "lesson": "Lesson",
+    "exercises": "Exercises",
+    "go": "Train",
+    "example": "See an explained example",
+    "source": "Exercises: Lichess puzzle database (public domain). Online, Lichess provides more once you have solved them all."
+  },
+  "puzzle": {
+    "aria": "Exercise",
+    "retry": "Retry",
+    "solution": "Solution",
+    "next": "Next",
+    "sub": "Difficulty {rating} · you play {color}",
+    "lessonSub": "Lesson · explained example",
+    "watch": "Watch the opponent’s move…",
+    "yourMove": "Your turn with {color}: find the best move.",
+    "wrong": "Not quite. Try again!",
+    "good": "Good! Keep going.",
+    "solved": "Well done, solved without help!",
+    "solvedHelp": "Solved with help. Try it again later without hints.",
+    "lessonDone": "End of the example. Now try the exercises!",
+    "none": "No exercise available right now.",
+    "online": "Lichess puzzle",
+    "allDone": "All solved: random exercise",
+    "lichessLink": "View on Lichess",
+    "genericStep2": "{move}: this is the move that starts the motif.",
+    "advantage": "You get a clear advantage.",
+    "back": "Back to motifs",
+    "mistakes": {
+      "one": "{count} mistake",
+      "other": "{count} mistakes"
+    }
+  },
+  "lesson": {
+    "fork": "Before every move, ask: which enemy pieces are undefended? Two undefended targets a knight’s jump apart are often a fork waiting to happen.",
+    "pin": "A pinned piece is a poor defender: it no longer protects anything. Pile up attackers on it, or push a pawn to win it.",
+    "skewer": "Checks along an open line are dangerous when the king has a piece behind it. Think of rooks on the 7th rank and bishops on long diagonals.",
+    "discovery": "Discovered check is the strongest weapon: the moving piece can go anywhere, even get captured, because the opponent must answer the check."
   }
 }

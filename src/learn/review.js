@@ -5,6 +5,7 @@
 // La perte de chances causée par un coup décide de son classement.
 import { Chess } from '../../vendor/chess.js/chess.js';
 import { explainMove } from './explain.js';
+import { detectMotif } from './tactics.js';
 
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
@@ -85,27 +86,30 @@ export function whyBad(fenBefore, played, before, after) {
   if (after.mate !== null && after.mate !== undefined && after.mate > 0) {
     out.push({ k: 'allowsMate', p: { n: after.mate }, tone: 'warn' });
   }
-  // La réponse adverse gagne du matériel ?
+  // La réponse adverse gagne du matériel ? forme un motif tactique ? crée une menace ?
   const reply = after.move && play(c, after.move);
   if (reply) {
-    const replySan = reply.san;
+    const replySan = { $san: reply.san };
+    c.undo();
+    const motif = reply.captured ? null : detectMotif(fenMid, after.move);
     if (reply.captured) {
-      const lostSq = reply.to;
-      const hung = lostSq === pm.to ? 'hangs' : 'loses';
-      out.push({ k: hung, p: { piece: { $t: `piece.${reply.captured}` }, move: { $san: replySan } }, tone: 'warn' });
+      const hung = reply.to === pm.to ? 'hangs' : 'loses';
+      out.push({ k: hung, p: { piece: { $t: `piece.${reply.captured}` }, move: replySan }, tone: 'warn' });
+    } else if (motif) {
+      out.push({ k: 'allowsMotif', p: { move: replySan, motif: { $t: `motif.${motif.motif}.name` } }, tone: 'warn' });
     } else if (!out.length) {
-      // Menace créée par la réponse (fourchette, attaque d'une pièce non protégée…)
       const threats = explainMove(fenMid, after.move).filter((r) => ['threat', 'pin', 'check'].includes(r.k));
-      out.push({ k: 'allowsReply', p: { move: { $san: replySan } }, tone: 'warn' });
+      out.push({ k: 'allowsReply', p: { move: replySan }, tone: 'warn' });
       for (const r of threats.slice(0, 1)) out.push({ ...r, tone: 'info' });
     }
-    c.undo();
   }
   // Ce que le meilleur coup faisait
   c.undo();
   const bm = before.move && play(c, before.move);
   if (bm) {
     out.push({ k: 'better', p: { move: { $san: bm.san } }, tone: 'good' });
+    const motif = detectMotif(fenBefore, before.move);
+    if (motif) out.push({ k: 'missedMotif', p: { motif: { $t: `motif.${motif.motif}.name` } }, tone: 'good' });
     const rs = explainMove(fenBefore, before.move).filter((r) => r.tone !== 'warn');
     if (bm.captured) out.push({ k: 'bestWins', p: { piece: { $t: `piece.${bm.captured}` } }, tone: 'good' });
     else if (rs.length) out.push({ ...rs[0], tone: 'good' });

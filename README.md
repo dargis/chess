@@ -41,6 +41,27 @@ Un second Stockfish, à pleine force, analyse chaque coup en arrière-plan (envi
 - **Bilan de fin de partie** : précision (formule Lichess), nombre d'imprécisions, d'erreurs et de gaffes, indices utilisés, et les 3 moments clés à revoir d'un toucher.
 - Le bouton Retourner passe dans le menu de la partie (touche F toujours active).
 
+## Motifs tactiques (étape 4)
+
+Comme les techniques du Sudoku : quand un motif est jouable, le mode Apprendre le signale (« tactique possible ⚡ »).
+
+- **4 motifs** : fourchette, clouage, enfilade, attaque à la découverte. La détection est géométrique ; Stockfish confirme que le coup est parmi les meilleurs et qu'il gagne au moins 2 points de matériel (ou mate).
+- **Trouve-la** : tu cherches seul, avec des indices (les cibles, puis la pièce, puis la solution).
+- **Montre-moi**, en 3 temps : *motif* (les pièces visées), *raisonnement* (le coup et ses flèches), *conséquence* (la suite probable et le gain). Puis « Jouer ce coup ».
+- **Maîtrise** : une étoile à 1, 3 et 6 motifs trouvés seul ; fiches des motifs dans le menu de la partie.
+- Le retour sur les coups nomme les motifs : « Permet Cc7+. Motif : fourchette », « Tu as raté un motif : clouage ».
+
+## Entraînement tactique (étape 5)
+
+Depuis l'accueil (carte **Entraînement tactique**) ou le menu de la partie (Motifs tactiques → S'entraîner).
+
+- **Leçon** pour chaque motif : l'idée, comment le repérer, un conseil, puis un **exemple expliqué** en 3 temps (motif, raisonnement, conséquence) sur une vraie position.
+- **40 exercices par motif** (160 en tout), tirés de la base de problèmes de Lichess (domaine public), du plus facile au plus difficile. Ils sont embarqués : tout marche hors ligne.
+- Pendant un exercice : l'adversaire joue son coup, puis c'est à toi. **Indice** (les cibles, puis la pièce, puis la solution), **Solution** expliquée en 3 temps, **Recommencer**, **Suivant**. Tout mat est accepté.
+- Réussi sans aide : l'exercice compte dans ta progression (barre par motif) et dans ta **maîtrise** (étoiles à 1, 3 et 6). Avec aide : il reste à refaire.
+- Tous réussis ? En ligne, Lichess fournit de nouveaux problèmes du même thème (connexion Lichess facultative : elle évite ceux déjà vus).
+- `tools/puzzles.mjs` régénère `data/puzzles.json` à partir de fichiers CSV de la base Lichess.
+
 ### Raccourcis clavier
 | Touche | Action |
 |---|---|
@@ -88,10 +109,12 @@ vendor/
 data/
   openings.json         Base d'ouvertures par position (générée par tools/openings.mjs)
   openings-guide.json   Fiches pédagogiques FR / EN
+  puzzles.json          160 exercices par motif (base de problèmes Lichess, CC0)
 src/
   learn/openings.js     Reconnaissance des ouvertures, coups de théorie, fiches
   learn/explain.js      Pourquoi un coup : principes d'ouverture et mises en garde
   learn/lichess.js      Connexion Lichess (OAuth PKCE) et explorateur d'ouvertures
+  learn/tactics.js      Motifs tactiques : détection, gain le long de la variante
   learn/review.js       Verdict des coups (chances de gain), explications, précision, bilan
   engine/levels.js      Niveaux → réglages UCI (Elo limité, Skill Level, profondeur)
   engine/stockfish.js   Pilote UCI du moteur dans un Web Worker (jeu et analyse)
@@ -104,6 +127,7 @@ src/
 test/                   Tests unitaires (node --test)
 tools/icons.mjs         Génération des icônes PNG
 tools/openings.mjs      Régénère data/openings.json depuis lichess-org/chess-openings
+tools/puzzles.mjs       Régénère data/puzzles.json (exercices) depuis des CSV de la base Lichess
 ```
 
 ## Feuille de route
@@ -111,9 +135,9 @@ tools/openings.mjs      Régénère data/openings.json depuis lichess-org/chess-
 1. ✅ Version jouable contre l'ordinateur.
 2. ✅ Ouvertures : reconnaissance (codes ECO), idées et plans, coups recommandés expliqués, statistiques Lichess.
 3. ✅ Retour sur les coups : bon coup, imprécision, erreur, gaffe, avec explication et meilleur coup ; indices progressifs ; bilan de partie.
-4. Motifs tactiques : fourchette, clouage, enfilade, attaque à la découverte.
-5. Fiches de cours et exercices.
+4. ✅ Motifs tactiques : fourchette, clouage, enfilade, attaque à la découverte.
+5. ✅ Leçons et exercices par motif, maîtrise en étoiles.
 
 ## Licences
 
-Le code de l'application est à toi. Stockfish est distribué sous GPL-3 (voir `vendor/stockfish/Copying.txt`) ; chess.js sous BSD-2 ; cm-chessboard sous MIT.
+Le code de l'application est à toi. Stockfish est distribué sous GPL-3 (voir `vendor/stockfish/Copying.txt`) ; chess.js sous BSD-2 ; cm-chessboard sous MIT. Les noms d’ouvertures et les exercices viennent de Lichess (domaine public, CC0).

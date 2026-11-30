@@ -12,8 +12,9 @@ import { loadOpenings, openingsReady, identify, lookup, bookMoves, guideFor, spl
 import { explainMove } from './learn/explain.js';
 import * as lichess from './learn/lichess.js';
 import { annotate, summary, SYMBOL } from './learn/review.js';
+import { MOTIFS, findTactic, pvSan, detectMotif, pvGain } from './learn/tactics.js';
 
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.5.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
@@ -70,12 +71,9 @@ function applyTheme() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
 function applyBoardStyle() {
-  board?.setStyle({
-    theme: S.settings.boardTheme,
-    pieces: S.settings.pieces,
-    coords: S.settings.showCoords,
-    animate: !reducedMotion(),
-  });
+  const style = { theme: S.settings.boardTheme, pieces: S.settings.pieces, coords: S.settings.showCoords, animate: !reducedMotion() };
+  board?.setStyle(style);
+  pzBoard?.setStyle(style);
 }
 
 // ---------------------------------------------------------------- Moteur
@@ -96,6 +94,8 @@ function show(screen) {
   closeSheet();
   if (screen === 'home') renderHome();
   if (screen === 'game') renderGame();
+  if (screen === 'train') renderTrain();
+  if (screen !== 'puzzle') PZ.token++;
   window.scrollTo(0, 0);
 }
 
@@ -251,7 +251,7 @@ async function nextTurn() {
 
 function afterMove(m) {
   const g = S.game;
-  if (m.color === g.playerColor) reviewMove(g, g.ply - 1, m);
+  if (m.color === g.playerColor) { reviewMove(g, g.ply - 1, m); tacticPlayed(m); }
   persist();
   if (g.inCheck) feedback.check();
   else if (m.captured) feedback.capture();
@@ -388,6 +388,7 @@ function renderStatus() {
   } else if (g.isPlayerTurn) {
     msg = g.inCheck ? t('status.youInCheck') : t('status.yourTurn');
     cls = g.inCheck ? 'bad' : 'accent';
+    if (learnOn() && TS.fen === g.fen && TS.tactic && !TS.mode) msg += ' · ' + t('tactic.status');
   }
   el.textContent = msg;
   el.className = `status ${cls}`;
@@ -501,6 +502,7 @@ function renderLearn() {
   if (!g || !learnOn() || !openingsReady()) {
     el.hidden = true;
     board?.clearArrows();
+    board?.setLessonMarks();
     if (learnOn()) ensureOpenings();
     return;
   }
@@ -532,6 +534,7 @@ function renderLearn() {
   const lm = $('#last-move');
   const adv = $('#advice');
   board.clearArrows();
+  board.setLessonMarks();
   let mine = null;
   if (S.view !== null && h[ply] && h[ply].color === g.playerColor) mine = { m: h[ply], i: ply, ahead: true };
   else for (let i = ply - 1; i >= Math.max(0, ply - 2); i--) if (h[i].color === g.playerColor) { mine = { m: h[i], i }; break; }
@@ -578,14 +581,18 @@ function renderLearn() {
       if (S.game === g && viewed().fen === fen) renderLearn();
     });
   }
+  // Motif tactique disponible ? (position en cours seulement)
+  const tac = S.view === null ? tacticFor(fen) : null;
+  if (tac && TS.mode) { adv.innerHTML = tacticLessonHtml(tac); drawTacticMarks(tac); return; }
+  const card = tac ? tacticCardHtml(tac) : '';
   if (LS.adviceFen !== fen) { LS.picked = null; LS.adviceFen = fen; }
   const { list, source, total } = suggestions(fen, h[ply - 1]);
   if (!list.length) {
-    adv.innerHTML = `<h3>${t('learn.outOfBook')}</h3><ul class="todo">${principlesTodo(fen, g.playerColor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    adv.innerHTML = card + `<h3>${t('learn.outOfBook')}</h3><ul class="todo">${principlesTodo(fen, g.playerColor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     return;
   }
   const head = source === 'lichess' ? t('learn.lichessMoves', { count: total }) : t('learn.bookMoves');
-  adv.innerHTML = `<h3>${head}</h3>` + list.map((m, i) => `
+  adv.innerHTML = card + `<h3>${head}</h3>` + list.map((m, i) => `
     <button class="adv-row${LS.picked === i ? ' picked' : ''}" data-adv="${i}">
       <span class="adv-san">${esc(sanL(m.san))}</span>
       <span class="adv-body">
@@ -600,6 +607,8 @@ function renderLearn() {
   });
 }
 $('#advice').addEventListener('click', (e) => {
+  const tb = e.target.closest('[data-tac]');
+  if (tb) { onTacticAction(tb.dataset.tac, tb); return; }
   const b = e.target.closest('[data-adv]');
   if (!b) return;
   const i = Number(b.dataset.adv);
@@ -628,9 +637,11 @@ function evalPos(fen) {
   if (c.isCheckmate()) p = Promise.resolve({ move: null, cp: null, mate: 0, pv: [] });
   else if (c.isStalemate() || c.isInsufficientMaterial()) p = Promise.resolve({ move: null, cp: 0, mate: null, pv: [] });
   else {
-    p = analyst.analyse(fen, { movetime: ANALYSIS_MS }).then((ls) => {
+    p = analyst.analyse(fen, { movetime: ANALYSIS_MS, multipv: 3 }).then((ls) => {
       const l = ls && ls[0];
-      return l && l.move ? { move: l.move, cp: l.cp, mate: l.mate, pv: l.pv.slice(0, 8) } : null;
+      if (!l || !l.move) return null;
+      const lines = ls.filter((x) => x.move).map((x) => ({ move: x.move, cp: x.cp, mate: x.mate, pv: x.pv.slice(0, 8) }));
+      return { move: l.move, cp: l.cp, mate: l.mate, pv: l.pv.slice(0, 8), lines };
     }, () => null);
     p.then((r) => { if (!r) evals.delete(key); });
   }
@@ -672,6 +683,402 @@ async function reviewMove(g, i, m) {
 function reviewMissing(g) {
   g.history().forEach((m, i) => { if (m.color === g.playerColor && !g.notes[i]) reviewMove(g, i, m); });
 }
+
+// ---------------------------------------------------------------- Motifs tactiques
+// Comme les techniques du Sudoku : « Trouve-la » (avec indices) ou « Montre-moi » en 3 temps
+// (motif, raisonnement, conséquence). La maîtrise monte quand tu trouves le motif seul.
+const TS = { fen: null, tactic: undefined, mode: null, step: 1, hint: 0, played: null };
+function tacticFor(fen) {
+  if (TS.fen !== fen) Object.assign(TS, { fen, tactic: undefined, mode: null, step: 1, hint: 0 });
+  if (TS.tactic === undefined) {
+    TS.tactic = null;
+    const g = S.game;
+    evalPos(fen).then((r) => {
+      if (TS.fen !== fen) return;
+      TS.tactic = r ? findTactic(fen, r.lines || [r]) : null;
+      if (TS.tactic && S.game === g && g.fen === fen) { renderLearn(); renderStatus(); }
+    });
+  }
+  return TS.tactic;
+}
+
+function loadMastery() { return store.load('mastery', {}); }
+function bumpMastery(motif, field) {
+  const m = loadMastery();
+  m[motif] ||= { seen: 0, applied: 0, found: 0 };
+  m[motif][field]++;
+  store.save('mastery', m);
+}
+function stars(motif, m = loadMastery()) {
+  const f = m[motif]?.found || 0;
+  const n = f >= 6 ? 3 : f >= 3 ? 2 : f >= 1 ? 1 : 0;
+  return `<span class="stars" role="img" aria-label="${t('motif.mastery', { n })}">${[0, 1, 2].map((k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+
+const pieceAt = (x) => `${t(`piece.${x.type}`)} ${x.sq}`;
+function tacticParams(tac) {
+  const [front, behind] = tac.targets;
+  return {
+    move: { $san: tac.san }, piece: { $t: `piece.${tac.piece}` }, sq: tac.from,
+    targets: tac.targets.map(pieceAt), front: front ? pieceAt(front) : '', behind: behind ? pieceAt(behind) : '',
+    slider: tac.slider ? pieceAt(tac.slider) : '',
+  };
+}
+function tacticCardHtml(tac) {
+  return `<div class="tac-card">
+    <div class="tac-head">${icon('bolt')}<span>${t('tactic.available', { motif: { $t: `motif.${tac.motif}.name` } })}</span>${stars(tac.motif)}
+      <button class="icon-btn" data-tac="sheet" aria-label="${t('motif.title')}">${icon('book')}</button></div>
+    <div class="tac-actions">
+      <button class="btn btn-primary" data-tac="find">${icon('target')} ${t('tactic.find')}</button>
+      <button class="btn btn-ghost" data-tac="show">${icon('eye')} ${t('tactic.show')}</button>
+    </div></div>`;
+}
+function tacticLessonHtml(tac, st = TS) {
+  const p = tacticParams(tac);
+  const name = esc(t(`motif.${tac.motif}.name`));
+  const head = `<div class="tac-head">${icon('bolt')}<span>${name}</span>${stars(tac.motif)}<button class="icon-btn" data-tac="close" aria-label="${t('common.close')}">${icon('close')}</button></div>`;
+  if (st.mode === 'find') {
+    const hintLabel = [t('tactic.hint1'), t('tactic.hint2'), t('tactic.hint3')][Math.min(st.hint, 2)];
+    return `<div class="tac-card">${head}
+      <p class="lesson-text">${esc(t(`motif.${tac.motif}.find`))}</p>
+      <p class="muted small">${esc(t(`motif.${tac.motif}.idea`))}</p>
+      ${st.hint ? `<p class="legend"><i class="lg-target"></i> ${t('tactic.legendTarget')}${st.hint >= 2 ? ` <i class="lg-focus"></i> ${t('tactic.legendPiece')}` : ''}</p>` : ''}
+      <div class="tac-actions"><button class="btn btn-ghost" data-tac="hint">${icon('bulb')} ${hintLabel}</button></div></div>`;
+  }
+  const steps = [t('tactic.step1'), t('tactic.step2'), t('tactic.step3')];
+  let body;
+  if (st.step === 1) body = tac.generic ? t(`motif.${tac.motif}.idea`) : t(`motif.${tac.motif}.step1`, p);
+  else if (st.step === 2) body = (tac.generic ? t('puzzle.genericStep2', p) : t(`motif.${tac.motif}.step2${tac.motif === 'pin' && tac.absolute ? 'Abs' : ''}`, p)) + (tac.check ? ' ' + t('tactic.check') : '');
+  else {
+    const line = pvSan(st.fen, tac.pv).map((m, i) => (m.color === 'w' ? `${m.moveNo}. ` : i === 0 ? `${m.moveNo}… ` : '') + sanL(m.san)).join(' ');
+    body = t('tactic.conseq', { line }) + ' ' + (tac.mate ? t('tactic.mate') : tac.gain >= 1 ? t('tactic.gain', { count: tac.gain }) : t('puzzle.advantage'));
+  }
+  const legend = st.step === 1 ? `<i class="lg-target"></i> ${t('tactic.legendTarget')}${tac.motif === 'discovery' ? ` <i class="lg-focus"></i> ${t('tactic.legendPiece')}` : ''}`
+    : `<i class="lg-move"></i> ${t('tactic.legendMove')} <i class="lg-target"></i> ${t('tactic.legendTarget')}`;
+  return `<div class="tac-card">${head}
+    <ol class="stepper">${steps.map((x, k) => `<li class="${k + 1 === st.step ? 'on' : k + 1 < st.step ? 'done' : ''}"><button data-tac="step" data-v="${k + 1}">${k + 1}. ${x}</button></li>`).join('')}</ol>
+    <p class="lesson-text${st.step === 3 ? ' conseq' : ''}">${esc(body.charAt(0).toUpperCase() + body.slice(1))}</p>
+    <p class="legend">${legend}</p>
+    <div class="tac-actions">
+      <button class="btn btn-ghost" data-tac="step" data-v="${st.step - 1}" ${st.step > 1 ? '' : 'disabled'}>${icon('back')} ${t('common.previous')}</button>
+      ${st.step < 3 ? `<button class="btn btn-primary" data-tac="step" data-v="${st.step + 1}">${t('common.next')} ${icon('next')}</button>`
+        : `<button class="btn btn-primary" data-tac="play">${icon('check')} ${t('tactic.play')}</button>`}
+    </div></div>`;
+}
+function drawTacticMarks(tac, st = TS, bd = board) {
+  const targets = tac.targets.map((x) => x.sq);
+  if (st.mode === 'find') {
+    bd.setLessonMarks({ targets: st.hint >= 1 ? targets : [], focus: st.hint >= 2 ? [tac.from] : [] });
+    return;
+  }
+  if (st.step === 1) { bd.setLessonMarks({ targets, focus: tac.slider ? [tac.slider.sq] : [] }); return; }
+  bd.setLessonMarks({ targets, focus: [tac.from] });
+  bd.addArrow(tac.from, tac.to, 'best');
+  if (st.step === 2) {
+    if (tac.motif === 'discovery') bd.addArrow(tac.slider.sq, tac.targets[0].sq, 'alt');
+    else if (tac.motif === 'fork') for (const x of tac.targets) bd.addArrow(tac.to, x.sq, 'alt');
+    else bd.addArrow(tac.to, tac.targets[tac.targets.length - 1].sq, 'alt');
+  }
+}
+function onTacticAction(a, b) {
+  const tac = TS.tactic;
+  feedback.tap();
+  if (a === 'sheet') { openMotifsSheet(); return; }
+  if (!tac) return;
+  if (a === 'find') { TS.mode = 'find'; TS.hint = 0; }
+  if (a === 'show') { TS.mode = 'show'; TS.step = 1; bumpMastery(tac.motif, 'seen'); }
+  if (a === 'close') TS.mode = null;
+  if (a === 'step') TS.step = Math.max(1, Math.min(3, Number(b.dataset.v)));
+  if (a === 'hint') {
+    if (TS.hint >= 2) { TS.mode = 'show'; TS.step = 2; bumpMastery(tac.motif, 'seen'); }
+    else TS.hint++;
+  }
+  if (a === 'play') {
+    TS.played = 'show';
+    onPlayerMove({ from: tac.from, to: tac.to, promotion: tac.move[4] });
+    return;
+  }
+  renderLearn();
+}
+/** Le joueur vient de jouer : a-t-il trouvé le motif ? */
+function tacticPlayed(m) {
+  const tac = TS.tactic;
+  if (!tac || TS.fen !== m.before || !learnOn()) { TS.played = null; return; }
+  const name = { $t: `motif.${tac.motif}.name` };
+  if (m.lan === tac.move) {
+    if (TS.played === 'show' || TS.mode === 'show' || TS.hint >= 2) bumpMastery(tac.motif, 'applied');
+    else { bumpMastery(tac.motif, 'found'); toast(t('tactic.found', { motif: name })); }
+  } else if (TS.mode) toast(t('tactic.missed', { motif: name }));
+  TS.played = null;
+}
+
+function openMotifsSheet() {
+  const m = loadMastery();
+  openSheet(`
+    ${sheetHead(t('motif.title'))}
+    <p class="muted">${t('motif.intro')}</p>
+    ${MOTIFS.map((k) => `<section class="motif">
+      <h3>${esc(t(`motif.${k}.name`))}${stars(k, m)}</h3>
+      <p>${esc(t(`motif.${k}.idea`))}</p>
+      <p><b>${t('motif.spotLabel')}</b> ${esc(t(`motif.${k}.spot`))}</p>
+      <p class="muted">${t('motif.stats', { seen: m[k]?.seen || 0, applied: m[k]?.applied || 0, found: m[k]?.found || 0 })}</p>
+    </section>`).join('')}
+    <button class="btn btn-primary btn-wide" data-sheet="train">${icon('target')} ${t('train.go')}</button>`, {
+    onAction: (a) => { if (a === 'close') closeSheet(true); if (a === 'train') openTrain(); }, kind: 'lesson' });
+}
+
+// ---------------------------------------------------------------- Entraînement : leçons et exercices
+// 40 exercices par motif, tirés de la base de problèmes Lichess (domaine public), du plus
+// facile au plus difficile. En ligne, Lichess en fournit d'autres une fois tout réussi.
+const ANGLE = { fork: 'fork', pin: 'pin', skewer: 'skewer', discovery: 'discoveredAttack' };
+let pzBoard = null;
+let PZD = null;
+let pzLoading = null;
+function ensurePuzzles() {
+  pzLoading ||= fetch(new URL('../data/puzzles.json', import.meta.url)).then((r) => r.json()).then((d) => (PZD = d));
+  return pzLoading.catch(() => { pzLoading = null; return null; });
+}
+const loadPz = () => store.load('puzzles', {});
+function pzRecord(motif, id, field) {
+  const all = loadPz();
+  const m = (all[motif] ||= { solved: [], failed: [] });
+  if (!m[field].includes(id)) m[field].push(id);
+  if (field === 'solved') m.failed = m.failed.filter((x) => x !== id);
+  store.save('puzzles', all);
+}
+
+function openTrain() {
+  show('train');
+  ensurePuzzles().then(() => { if (S.screen === 'train') renderTrain(); });
+}
+function renderTrain() {
+  const m = loadMastery();
+  const pz = loadPz();
+  $('#train-list').innerHTML = `<p class="train-intro">${t('train.intro')}</p>` + MOTIFS.map((k) => {
+    const solved = (pz[k]?.solved || []).filter((id) => !PZD || PZD[k].some((a) => a[0] === id)).length;
+    const total = PZD?.[k]?.length || 40;
+    return `<div class="train-row">
+      <h3>${icon('bolt')} ${esc(t(`motif.${k}.name`))}${stars(k, m)}</h3>
+      <p>${esc(t(`motif.${k}.idea`))}</p>
+      <div class="progress" aria-hidden="true"><i style="width:${Math.round((solved / total) * 100)}%"></i></div>
+      <span class="train-meta">${t('train.progress', { solved, total })}</span>
+      <div class="train-actions">
+        <button class="btn btn-ghost" data-train="lesson" data-m="${k}">${icon('book')} ${t('train.lesson')}</button>
+        <button class="btn btn-primary" data-train="go" data-m="${k}">${icon('target')} ${t('train.exercises')}</button>
+      </div></div>`;
+  }).join('') + `<p class="muted small">${t('train.source')}</p>`;
+}
+$('#train-list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-train]');
+  if (!b) return;
+  feedback.tap();
+  if (b.dataset.train === 'lesson') openLessonSheet(b.dataset.m);
+  else startPuzzle(b.dataset.m);
+});
+
+function openLessonSheet(k) {
+  openSheet(`
+    ${sheetHead(`${icon('bolt')} ${esc(t(`motif.${k}.name`))}`)}
+    <div class="lesson">
+      <p>${esc(t(`motif.${k}.idea`))}</p>
+      <h3>${t('motif.spotLabel')}</h3><p>${esc(t(`motif.${k}.spot`))}</p>
+      <div class="tip">${icon('bulb')}<p>${esc(t(`lesson.${k}`))}</p></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-primary btn-wide" data-sheet="example">${icon('eye')} <span>${t('train.example')}</span></button>
+      <button class="btn btn-ghost btn-wide" data-sheet="go">${icon('target')} <span>${t('train.exercises')}</span></button>
+    </div>`, {
+    kind: 'lesson',
+    onAction: (a) => {
+      if (a === 'close') closeSheet(true);
+      if (a === 'example') { closeSheet(); startPuzzle(k, { lesson: true }); }
+      if (a === 'go') { closeSheet(); startPuzzle(k); }
+    },
+  });
+}
+
+const PZ = { motif: null, p: null, c: null, k: 0, mistakes: 0, hint: 0, helped: false, mode: null, step: 1, done: false, lesson: false, token: 0, msg: null, player: 'w', note: null };
+const toPuzzle = (a) => ({ id: a[0], fen: a[1], moves: a[2].split(' '), rating: a[3] });
+
+async function startPuzzle(motif, { lesson = false, puzzle = null } = {}) {
+  const tok = ++PZ.token;
+  const data = await ensurePuzzles();
+  const list = data?.[motif] || [];
+  let p = puzzle, note = null;
+  if (!p && lesson && list.length) p = toPuzzle(list[0]);
+  if (!p) {
+    const solved = new Set(loadPz()[motif]?.solved || []);
+    const next = list.find((a) => !solved.has(a[0]) && a[0] !== PZ.p?.id);
+    if (next) p = toPuzzle(next);
+  }
+  if (!p && navigator.onLine) { p = await lichess.puzzle(ANGLE[motif], { Chess }); if (p) note = 'online'; }
+  if (!p && list.length) { p = toPuzzle(list[Math.floor(Math.random() * list.length)]); note = 'allDone'; }
+  if (tok !== PZ.token) return;
+  if (!p) { toast(t('puzzle.none')); return; }
+  const c = new Chess(p.fen);
+  Object.assign(PZ, { motif, p, c, k: 0, mistakes: 0, hint: 0, helped: lesson, mode: null, step: 1, done: false, lesson, msg: null, note, player: c.turn() === 'w' ? 'b' : 'w' });
+  show('puzzle');
+  pzBoard.setOrientation(PZ.player, false);
+  pzBoard.setPosition(p.fen, false);
+  pzBoard.setMarks({});
+  renderPuzzle();
+  await sleep(reducedMotion() ? 150 : 700);
+  if (tok !== PZ.token) return;
+  pzPlay(p.moves[0]);
+  if (lesson) { PZ.mode = 'show'; PZ.step = 1; bumpMastery(motif, 'seen'); }
+  renderPuzzle();
+}
+
+function pzPlay(uci) {
+  let m;
+  try { m = PZ.c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return null; }
+  PZ.k++;
+  pzBoard.setPosition(PZ.c.fen(), true);
+  pzBoard.setMarks({ lastMove: m, check: PZ.c.inCheck() ? kingSquare(PZ.c.fen(), PZ.c.turn()) : null });
+  if (PZ.c.inCheck()) feedback.check(); else if (m.captured) feedback.capture(); else feedback.move();
+  return m;
+}
+
+const pzMyTurn = () => PZ.c && !PZ.done && PZ.k > 0 && PZ.c.turn() === PZ.player;
+
+function onPzMove({ from, to, promotion }) {
+  if (!pzMyTurn()) { pzBoard.setPosition(PZ.c.fen(), false); return; }
+  const exp = PZ.p.moves[PZ.k];
+  const uci = from + to + (promotion || '');
+  let ok = uci === exp || (exp.length === 4 && uci.slice(0, 4) === exp);
+  if (!ok) { // Tout mat est accepté, comme sur Lichess.
+    const c2 = new Chess(PZ.c.fen());
+    try { c2.move({ from, to, promotion }); ok = c2.isCheckmate(); } catch { ok = false; }
+  }
+  if (!ok) {
+    PZ.mistakes++;
+    PZ.msg = 'wrong';
+    feedback.illegal();
+    pzBoard.setPosition(PZ.c.fen(), true);
+    renderPuzzle();
+    return;
+  }
+  pzPlay(ok === true && uci !== exp && uci.slice(0, 4) !== exp ? uci : exp);
+  PZ.msg = 'good';
+  PZ.hint = 0;
+  PZ.mode = null;
+  if (PZ.k >= PZ.p.moves.length || PZ.c.isGameOver()) { pzSolved(); return; }
+  renderPuzzle();
+  const tok = PZ.token;
+  setTimeout(() => {
+    if (tok !== PZ.token || PZ.done) return;
+    pzPlay(PZ.p.moves[PZ.k]);
+    if (PZ.lesson) { PZ.mode = 'show'; PZ.step = 2; }
+    renderPuzzle();
+  }, reducedMotion() ? 150 : 500);
+}
+
+function pzSolved() {
+  PZ.done = true;
+  const clean = !PZ.mistakes && !PZ.helped;
+  if (!PZ.lesson) {
+    if (PZ.note !== 'online' || clean) pzRecord(PZ.motif, PZ.p.id, clean ? 'solved' : 'failed');
+    bumpMastery(PZ.motif, clean ? 'found' : 'applied');
+  }
+  feedback.win();
+  renderPuzzle();
+}
+
+/** La tactique à expliquer depuis la position courante de l'exercice. */
+function pzTactic() {
+  if (!PZ.c || PZ.k >= PZ.p.moves.length) return null;
+  const fen = PZ.c.fen();
+  const line = PZ.p.moves.slice(PZ.k);
+  const c = new Chess(fen);
+  let mv;
+  try { mv = c.move({ from: line[0].slice(0, 2), to: line[0].slice(2, 4), promotion: line[0][4] }); } catch { return null; }
+  const d = detectMotif(fen, line[0]);
+  const end = new Chess(fen);
+  for (const u of line) { try { end.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch { break; } }
+  const base = d || { motif: PZ.motif, move: line[0], san: mv.san, from: mv.from, to: mv.to, piece: mv.piece, check: c.inCheck(), targets: [], line: [], generic: true };
+  return { ...base, pv: line.slice(0, 6), gain: pvGain(fen, line), mate: end.isCheckmate() ? Math.ceil(line.length / 2) : null };
+}
+
+function renderPuzzle() {
+  if (!PZ.p || !pzBoard) return;
+  const colorName2 = colorName(PZ.player);
+  $('#pz-title').textContent = t(`motif.${PZ.motif}.name`);
+  $('#pz-sub').textContent = PZ.lesson ? t('puzzle.lessonSub') : t('puzzle.sub', { rating: PZ.p.rating, color: colorName2 });
+  const st = $('#pz-status');
+  const mine = pzMyTurn();
+  let msg = '', cls = '';
+  if (PZ.done) { msg = PZ.lesson ? t('puzzle.lessonDone') : !PZ.mistakes && !PZ.helped ? t('puzzle.solved') : t('puzzle.solvedHelp'); cls = 'good'; }
+  else if (!mine) msg = PZ.k === 0 ? t('puzzle.watch') : '';
+  else if (PZ.msg === 'wrong') { msg = t('puzzle.wrong'); cls = 'bad'; }
+  else if (PZ.msg === 'good') { msg = t('puzzle.good'); cls = 'good'; }
+  else { msg = t('puzzle.yourMove', { color: colorName2 }); cls = 'accent'; }
+  st.textContent = msg;
+  st.className = `status ${cls}`;
+
+  const panel = $('#pz-panel');
+  pzBoard.clearArrows();
+  pzBoard.setLessonMarks();
+  const tac = mine ? pzTactic() : null;
+  const link = PZ.p.id ? `<a href="https://lichess.org/training/${encodeURIComponent(PZ.p.id)}" target="_blank" rel="noopener">${t('puzzle.lichessLink')}</a>` : '';
+  const info = `<div class="pz-info">${PZ.note ? `<span class="tag tag-free">${t(`puzzle.${PZ.note}`)}</span>` : ''}${PZ.mistakes ? `<span>${t('puzzle.mistakes', { count: PZ.mistakes })}</span>` : ''}${link}</div>`;
+  if (PZ.done) {
+    panel.innerHTML = `<div class="pz-result">
+      ${info}
+      <button class="btn btn-primary" data-pz="next">${icon('next')} ${PZ.lesson ? t('train.exercises') : t('puzzle.next')}</button>
+      ${PZ.lesson ? '' : `<button class="btn btn-ghost" data-pz="retry">${icon('restart')} ${t('puzzle.retry')}</button>`}
+      <button class="btn btn-ghost" data-pz="train">${icon('back')} ${t('puzzle.back')}</button></div>`;
+  } else if (tac && PZ.mode === 'show') {
+    const sst = { mode: 'show', step: PZ.step, hint: 0, fen: PZ.c.fen() };
+    panel.innerHTML = tacticLessonHtml(tac, sst) + info;
+    drawTacticMarks(tac, sst, pzBoard);
+  } else {
+    panel.innerHTML = `<div class="tac-card"><div class="tac-head">${icon('bolt')}<span>${esc(t(`motif.${PZ.motif}.name`))}</span>${stars(PZ.motif)}</div>
+      <p class="lesson-text">${esc(t(`motif.${PZ.motif}.find`))}</p>
+      ${PZ.hint ? `<p class="legend"><i class="lg-target"></i> ${t('tactic.legendTarget')}${PZ.hint >= 2 ? ` <i class="lg-focus"></i> ${t('tactic.legendPiece')}` : ''}</p>` : ''}</div>${info}`;
+    if (tac && PZ.hint) pzBoard.setLessonMarks({ targets: tac.targets.map((x) => x.sq), focus: PZ.hint >= 2 || !tac.targets.length ? [tac.from] : [] });
+  }
+  $('#pz-hint').disabled = !mine;
+  $('#pz-hint').dataset.level = PZ.hint;
+  $('#pz-solution').disabled = !mine || PZ.mode === 'show';
+  $('#pz-retry').disabled = PZ.k === 0 || PZ.lesson;
+  if (mine) pzBoard.enableInput(PZ.player); else pzBoard.disableInput();
+}
+
+function pzHint() {
+  if (!pzMyTurn()) return;
+  feedback.tap();
+  PZ.helped = true;
+  if (PZ.hint >= 2) { pzSolution(); return; }
+  PZ.hint++;
+  renderPuzzle();
+}
+function pzSolution() {
+  if (!pzMyTurn()) return;
+  PZ.helped = true;
+  PZ.mode = 'show';
+  PZ.step = 1;
+  bumpMastery(PZ.motif, 'seen');
+  renderPuzzle();
+}
+$('#pz-panel').addEventListener('click', (e) => {
+  const tb = e.target.closest('[data-tac]');
+  if (tb) {
+    feedback.tap();
+    const a = tb.dataset.tac;
+    if (a === 'step') PZ.step = Math.max(1, Math.min(3, Number(tb.dataset.v)));
+    if (a === 'close') PZ.mode = null;
+    if (a === 'play') { const tac = pzTactic(); if (tac) onPzMove({ from: tac.from, to: tac.to, promotion: tac.move[4] }); return; }
+    renderPuzzle();
+    return;
+  }
+  const b = e.target.closest('[data-pz]');
+  if (!b) return;
+  feedback.tap();
+  const a = b.dataset.pz;
+  if (a === 'next') startPuzzle(PZ.motif);
+  if (a === 'retry') startPuzzle(PZ.motif, { puzzle: PZ.p });
+  if (a === 'train') openTrain();
+});
 
 // ---------------------------------------------------------------- Indice progressif
 // 1er appui : la pièce à jouer ; 2e : la flèche du coup ; 3e : pourquoi.
@@ -844,6 +1251,7 @@ function openGameMenu() {
     <button class="menu-item" data-sheet="home">${icon('home')} ${t('menu.changeLevel')}</button>
     <button class="menu-item" data-sheet="flip">${icon('flip')} ${t('tool.flip')}</button>
     <button class="menu-item" data-sheet="pgn">${icon('copy')} ${t('menu.copyPgn')}</button>
+    <button class="menu-item" data-sheet="motifs">${icon('bolt')} ${t('motif.title')}</button>
     <button class="menu-item" data-sheet="stats">${icon('chart')} ${t('stats.title')}</button>
     ${over ? `<button class="menu-item" data-sheet="result">${icon('trophy')} ${t('menu.showResult')}</button>`
     : `<button class="menu-item danger" data-sheet="resign">${icon('flag')} <span>${t('menu.resign')}</span></button>`}
@@ -858,6 +1266,7 @@ function openGameMenu() {
       if (a === 'pgn') { copyPgn(); closeSheet(); }
       if (a === 'flip') { closeSheet(); flip(); }
       if (a === 'stats') openStats(g.level);
+      if (a === 'motifs') openMotifsSheet();
       if (a === 'result') openResult();
       if (a === 'resign') {
         if (b.dataset.confirm) { closeSheet(); resign(); }
@@ -991,6 +1400,11 @@ document.addEventListener('click', (e) => {
     'nav-last': () => navigate('last'),
     learn: () => setLearn(!learnOn()),
     'opening-sheet': openOpeningSheet,
+    train: openTrain,
+    'pz-retry': () => PZ.p && startPuzzle(PZ.motif, { puzzle: PZ.p, lesson: PZ.lesson }),
+    'pz-hint': pzHint,
+    'pz-solution': pzSolution,
+    'pz-next': () => PZ.motif && startPuzzle(PZ.motif),
   })[a]?.();
 });
 
@@ -1047,6 +1461,13 @@ async function init() {
     showLegal: () => S.settings.showLegal,
     autoQueen: () => S.settings.autoQueen,
   });
+  pzBoard = new BoardView($('#pz-board'), {
+    legalFrom: (sq) => (pzMyTurn() ? PZ.c.moves({ square: sq, verbose: true }) : []),
+    onMove: onPzMove,
+    onIllegal: () => feedback.illegal(),
+    showLegal: () => S.settings.showLegal,
+    autoQueen: () => false,
+  });
   applyBoardStyle();
   S.game = Game.fromJSON(store.load('current'));
   show('home');
@@ -1064,4 +1485,4 @@ async function init() {
 init();
 
 // Exposé pour les tests automatisés (QA navigateur).
-window.__chess = { S, engine, analyst, get board() { return board; }, Game, startGame, newGame, navigate, undo, hint, move: onPlayerMove, evalPos, openResult };
+window.__chess = { S, TS, PZ, startPuzzle, openTrain, pzMove: onPzMove, engine, analyst, get board() { return board; }, Game, startGame, newGame, navigate, undo, hint, move: onPlayerMove, evalPos, openResult };
