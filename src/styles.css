@@ -439,6 +439,8 @@ textarea { width: 100%; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas,
 .last-move { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 5px; }
 .lm-head { font-size: 13.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .lm-label { color: var(--ink3); font-weight: 650; }
+.tm-op { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink2); }
+.tm-op .tm-plan { color: var(--ink3); }
 .tag { font-size: 11px; font-weight: 750; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
 .tag-book { background: var(--good-soft); color: var(--good); }
 .tag-leftBook { background: var(--hint); color: var(--warn); }

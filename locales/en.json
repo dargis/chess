@@ -221,7 +221,10 @@
     "whitePlans": "White's plans",
     "blackPlans": "Black's plans",
     "noGuide": "No detailed guide for this opening yet. Apply the principles: center, development, castling.",
-    "namesNote": "Variation names come from the Lichess open database."
+    "namesNote": "Variation names come from the Lichess open database.",
+    "theirMove": "Their move",
+    "theirOpening": "They choose: {name}.",
+    "theirPlan": "Their plan: {plan}"
   },
   "why": {
     "castle": "Castles: tucks the king away and brings the rook toward the center.",
@@ -256,7 +259,10 @@
     "bestWins": "This move won {piece}.",
     "missedMate": "There was mate in {n}.",
     "allowsMotif": "Allows {move}. Motif: {motif}.",
-    "missedMotif": "You missed a motif: {motif}."
+    "missedMotif": "You missed a motif: {motif}.",
+    "threatMate": "Threat: mate with {move}! Defend.",
+    "threatWin": "Threat: to take {piece} on {sq} ({move}).",
+    "theirMistake": "They slipped: look for a way to punish it (use Hint if needed)."
   },
   "lichess": {
     "title": "Lichess statistics",

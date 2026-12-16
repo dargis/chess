@@ -221,7 +221,10 @@
     "whitePlans": "Plans des Blancs",
     "blackPlans": "Plans des Noirs",
     "noGuide": "Pas encore de fiche détaillée pour cette ouverture. Applique les principes : centre, développement, roque.",
-    "namesNote": "Les noms des variantes viennent de la base ouverte de Lichess (en anglais)."
+    "namesNote": "Les noms des variantes viennent de la base ouverte de Lichess (en anglais).",
+    "theirMove": "Son coup",
+    "theirOpening": "Il choisit : {name}.",
+    "theirPlan": "Son plan : {plan}"
   },
   "why": {
     "castle": "Roque : met le roi à l’abri et rapproche la tour du centre.",
@@ -256,7 +259,10 @@
     "bestWins": "Ce coup gagnait {piece}.",
     "missedMate": "Il y avait un mat en {n}.",
     "allowsMotif": "Permet {move}. Motif : {motif}.",
-    "missedMotif": "Tu as raté un motif : {motif}."
+    "missedMotif": "Tu as raté un motif : {motif}.",
+    "threatMate": "Menace : mat avec {move} ! Défends-toi.",
+    "threatWin": "Menace : prendre {piece} en {sq} ({move}).",
+    "theirMistake": "Il s’est trompé : cherche comment en profiter (bouton Indice au besoin)."
   },
   "lichess": {
     "title": "Statistiques Lichess",
