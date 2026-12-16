@@ -10,11 +10,12 @@ import * as store from './ui/store.js';
 import { Chess } from '../vendor/chess.js/chess.js';
 import { loadOpenings, openingsReady, identify, lookup, bookMoves, bookStats, guideFor, splitName } from './learn/openings.js';
 import { explainMove } from './learn/explain.js';
+import { explainOpponent } from './learn/opponent.js';
 import * as lichess from './learn/lichess.js';
 import { annotate, summary, SYMBOL } from './learn/review.js';
 import { MOTIFS, findTactic, pvSan, detectMotif, pvGain } from './learn/tactics.js';
 
-const APP_VERSION = '0.5.2';
+const APP_VERSION = '0.6.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
@@ -251,7 +252,8 @@ async function nextTurn() {
 
 function afterMove(m) {
   const g = S.game;
-  if (m.color === g.playerColor) { reviewMove(g, g.ply - 1, m); tacticPlayed(m); }
+  reviewMove(g, g.ply - 1, m);
+  if (m.color === g.playerColor) tacticPlayed(m);
   persist();
   if (g.inCheck) feedback.check();
   else if (m.captured) feedback.capture();
@@ -561,10 +563,10 @@ function renderLearn() {
         board.addArrow(mine.m.from, mine.m.to, 'played');
         board.addArrow(note.best.slice(0, 2), note.best.slice(2, 4), 'best');
       } else board.addArrow(mine.m.from, mine.m.to, 'best');
-      adv.innerHTML = '';
-      return;
     }
   } else lm.hidden = true;
+  renderTheirMove(h, ply);
+  if (mine?.ahead && g.notes[mine.i]) { adv.innerHTML = ''; return; }
 
   // Conseils pour le joueur quand c'est à lui de jouer
   const sideToMove = fen.split(' ')[1];
@@ -607,6 +609,50 @@ function renderLearn() {
     if (LS.picked === null || LS.picked === i) board.addArrow(m.from, m.to, LS.picked === i ? 'pick' : i === 0 ? 'best' : 'alt');
   });
 }
+/**
+ * Le coup de l'adversaire, s'il est le dernier joué sur l'échiquier : son verdict, l'ouverture
+ * qu'il choisit (et son plan), sa menace et ses idées.
+ */
+function renderTheirMove(h, ply) {
+  const g = S.game;
+  const el = $('#their-move');
+  const m = h[ply - 1];
+  if (!m || m.color === g.playerColor) { el.hidden = true; return; }
+  const i = ply - 1;
+  const note = g.notes[i];
+  const bad = note && ['inaccuracy', 'mistake', 'blunder'].includes(note.cls);
+  const num = `${Math.floor(i / 2) + 1}.${m.color === 'b' ? '..' : ''}`;
+  const now = lookup(m.after);
+  let tag;
+  if (note) tag = `<span class="tag tag-${note.cls}">${t(`review.class.${note.cls}`)}</span>`;
+  else if (isReviewing(g, i)) tag = `<span class="tag tag-pending">${t('review.pending')}</span>`;
+  else tag = `<span class="tag tag-${now ? 'book' : 'free'}">${t(`learn.status.${now ? 'book' : 'free'}`)}</span>`;
+
+  // Ouverture choisie par ce coup : nom et plan de son camp, quand il entre dans une nouvelle famille.
+  let opening = '';
+  if (now) {
+    const lang = getLanguage();
+    const gd = guideFor(now.name, lang);
+    const name = gd?.name || splitName(now.name).family;
+    const prev = i > 0 && lookup(m.before);
+    const prevName = prev ? (guideFor(prev.name, lang)?.name || splitName(prev.name).family) : null;
+    if (name !== prevName) {
+      const plan = gd?.[m.color === 'w' ? 'white' : 'black']?.[0];
+      opening = `<p class="tm-op">${t('learn.theirOpening', { name })}${plan ? ` <span class="tm-plan">${esc(t('learn.theirPlan', { plan }))}</span>` : ''}</p>`;
+    }
+  }
+
+  let rs = explainOpponent(m.before, m.lan, { lastMove: h[i - 1] });
+  if (bad) {
+    // En direct, on ne dévoile pas la punition : le joueur la cherche (bouton Indice au besoin).
+    rs = S.view === null
+      ? [{ k: 'theirMistake', p: {}, tone: 'good' }, ...rs.filter((r) => r.tone === 'warn').slice(0, 1)]
+      : note.why.filter((r) => r.k !== 'missedMotif');
+  }
+  el.innerHTML = `<div class="lm-head"><span class="lm-label">${t('learn.theirMove')}</span> <b>${num} ${esc(sanL(m.san))}</b> ${tag}</div>${opening}<div class="whys">${reasonChips(rs, 3)}</div>`;
+  el.hidden = false;
+}
+
 $('#advice').addEventListener('click', (e) => {
   const tb = e.target.closest('[data-tac]');
   if (tb) { onTacticAction(tb.dataset.tac, tb); return; }
@@ -655,7 +701,7 @@ const reviewing = new Set(); // « idPartie:demiCoup » en cours d'analyse
 const isReviewing = (g, i) => reviewing.has(`${g.id}:${i}`);
 const reviewPending = (g) => [...reviewing].some((k) => k.startsWith(g.id + ':'));
 
-/** Analyse le coup n° i du joueur et range le verdict dans la partie. */
+/** Analyse le coup n° i (du joueur ou de l'adversaire) et range le verdict dans la partie. */
 async function reviewMove(g, i, m) {
   const key = `${g.id}:${i}`;
   if (g.notes[i] || reviewing.has(key)) return;
@@ -680,9 +726,9 @@ async function reviewMove(g, i, m) {
   refreshResultReview(g);
 }
 
-/** Analyse les coups du joueur qui n'ont pas encore de verdict (partie reprise). */
+/** Analyse les coups qui n'ont pas encore de verdict (partie reprise). */
 function reviewMissing(g) {
-  g.history().forEach((m, i) => { if (m.color === g.playerColor && !g.notes[i]) reviewMove(g, i, m); });
+  g.history().forEach((m, i) => { if (!g.notes[i]) reviewMove(g, i, m); });
 }
 
 // ---------------------------------------------------------------- Motifs tactiques
